@@ -578,6 +578,72 @@ COLLECTIONS = [
             "seed_base": 1150,
         },
     },
+    {
+        "slug": "alphabet",
+        "label": "Lavis Alphabet",
+        "dark": {
+            "id": "lavis-alphabet-nuit",
+            "asset_prefix": "alphabet-nuit",
+            "bg_grad": ("#0C0F15", "#0E1117", "#0A0D12"),
+            "seeds": {
+                "background": "#0E1117", "foreground": "#E8EAED",
+                "primary": "#74ACFA", "primaryForeground": "#081426", "codeForeground": "#9AC2FC",
+                "sidebar": "#12161E", "card": "#171C26", "homeGlow": "#4285F438",
+                "border": "#8AB4F824", "cardBorder": "#9AA0A62C",
+                "link": "#8AB4F8", "success": "#5ED480", "warning": "#FCD056", "error": "#F48078",
+                "sidebarStrong": "#0A0D12", "cardStrong": "#1E2432",
+                "borderStrong": "#8AB4F84D", "cardBorderStrong": "#A4C4FA59",
+            },
+            "syntax": {
+                "comment": "#8490A0", "punctuation": "#9AA5B4", "property": "#8AB4F8",
+                "deleted": "#F48078", "inserted": "#5ED480", "tag": "#78AEFA",
+                "constant": "#FCD056", "number": "#FCD056", "string": "#6AD98A",
+                "attrName": "#9EC4FC", "builtin": "#7EB0FA", "operator": "#A2ADBC",
+                "variable": "#E6E8EC", "attrValue": "#6AD98A", "keyword": "#F4857D",
+                "function": "#82B4FC", "className": "#F7CE68", "regex": "#F2996E",
+            },
+            # Painterly Google/Alphabet primary quad: Cobalt Blue, Vermilion Red, Ochre Gold, Viridian Green
+            "washes": [
+                ((0.24, 0.52, 0.96), (0.36, 0.64, 0.99), (0.14, 0.34, 0.76), 0.68, 0.30),
+                ((0.90, 0.32, 0.28), (0.95, 0.46, 0.40), (0.64, 0.16, 0.14), 0.54, 0.24),
+                ((0.96, 0.74, 0.16), (0.98, 0.82, 0.34), (0.70, 0.48, 0.08), 0.44, 0.22),
+                ((0.22, 0.68, 0.38), (0.34, 0.80, 0.50), (0.12, 0.46, 0.24), 0.54, 0.24),
+            ],
+            "col_colors": ("#74ACFA", "#5ED480", "#FCD056"),
+            "seed_base": 1210,
+        },
+        "light": {
+            "id": "lavis-alphabet-jour",
+            "asset_prefix": "alphabet-jour",
+            "bg_grad": ("#FBFBF8", "#F9F9F6", "#F3F4F1"),
+            "seeds": {
+                "background": "#F9F9F6", "foreground": "#202124",
+                "primary": "#1A64D0", "primaryForeground": "#FFFFFF", "codeForeground": "#1756B5",
+                "sidebar": "#F1F3F4", "card": "#FFFFFF", "homeGlow": "#4285F430",
+                "border": "#3C404322", "cardBorder": "#5F636828",
+                "link": "#1A64D0", "success": "#1B7A3B", "warning": "#965E00", "error": "#C5221F",
+                "sidebarStrong": "#E8EAED", "cardStrong": "#FFFFFF",
+                "borderStrong": "#3C40434A", "cardBorderStrong": "#5F636854",
+            },
+            "syntax": {
+                "comment": "#666C75", "punctuation": "#545A63", "property": "#195EC4",
+                "deleted": "#C5221F", "inserted": "#1B7A3B", "tag": "#1A64D0",
+                "constant": "#945B00", "number": "#945B00", "string": "#1B783B",
+                "attrName": "#185ABC", "builtin": "#1A64D0", "operator": "#545A63",
+                "variable": "#202124", "attrValue": "#1B783B", "keyword": "#C22723",
+                "function": "#1960C8", "className": "#8C5800", "regex": "#B83520",
+            },
+            # Clean archival rag paper with Cobalt Blue, Vermilion Red, Sunlit Ochre Yellow & Viridian Green
+            "washes": [
+                ((0.54, 0.74, 0.98), (0.32, 0.56, 0.95), (0.14, 0.34, 0.78), 0.74, 0.44),
+                ((0.96, 0.62, 0.56), (0.90, 0.38, 0.34), (0.72, 0.18, 0.16), 0.64, 0.36),
+                ((0.99, 0.88, 0.46), (0.96, 0.76, 0.22), (0.82, 0.54, 0.08), 0.66, 0.38),
+                ((0.56, 0.86, 0.64), (0.30, 0.72, 0.44), (0.14, 0.50, 0.26), 0.66, 0.38),
+            ],
+            "col_colors": ("#4285F4", "#34A853", "#FBBC05"),
+            "seed_base": 1250,
+        },
+    },
 ]
 
 

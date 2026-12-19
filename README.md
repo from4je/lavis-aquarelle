@@ -1,10 +1,10 @@
 # Lavis Aquarelle
 
-A collection of **8 paired Light & Dark abstract animated watercolor themes** (16 themes total) plus an interactive **`/lavis-studio`** customization skill for Antigravity.
+A collection of **9 paired Light & Dark abstract animated watercolor themes** (18 themes total) plus an interactive **`/lavis-studio`** customization skill for Antigravity.
 
 Each theme pairs shader-generated organic watercolor washes with cold-press cotton-paper texture, capillary drying edges, and seamless 60 FPS GPU-composited upward motion—designed to frame Home and Chat views while keeping prose and syntax highlighting effortless to read.
 
-![Lavis Aquarelle — 8 Light & Dark Theme Previews](docs/preview.png)
+![Lavis Aquarelle — 9 Light & Dark Theme Previews](docs/preview.png)
 
 ## Included Themes
 
@@ -20,6 +20,7 @@ Every preset ships with matching **Dark** and **Light** variants under one share
 | **Lavis Sakura** | Moonlit cherry blossom rose, indigo twilight, and pale sakura mist | Cherry blossom pink, peach petal, matcha leaf, and camellia on cream paper |
 | **Lavis Boréal** | Arctic night with aurora emerald-mint, glacial cyan, and northern violet | Opalescent winter sky, frosted mint-celadon, and silver-ice mist |
 | **Lavis Carnet** | Warm espresso umber, toasted amber, and sepia (zero blue light) | Antique travel-sketchbook parchment with roasted coffee-sepia and raw sienna |
+| **Lavis Alphabet** | Cobalt blue, vermilion coral, ochre gold, and viridian on midnight slate | Primary cobalt, vermilion, sunlit ochre, and viridian on archival rag paper |
 
 ## Interactive Studio (`/lavis-studio`)
 
@@ -47,7 +48,7 @@ python3 scripts/tune_lavis.py --reset
 ## Features
 
 - **Seamless 60 FPS GPU animation** — vertically tileable watercolor washes and cotton-paper tooth glide smoothly with subtle parallax and zero seams.
-- **Readable by design** — WCAG AA verified UI tokens and Prism syntax highlighting across all 16 themes.
+- **Readable by design** — WCAG AA verified UI tokens and Prism syntax highlighting across all 18 themes.
 - **Accessible** — automatically pauses animations when `prefers-reduced-motion: reduce` is enabled.
 - **Self-contained** — pure local SVG assets (`<= 512 KiB` each), zero external requests, zero runtime scripts, and zero third-party dependencies for instant tuning.
 

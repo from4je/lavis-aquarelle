@@ -2,8 +2,8 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "lavis-aquarelle",
   "displayName": "Lavis Aquarelle",
-  "version": "2.1.0",
-  "description": "Eight animated watercolor themes (Light & Dark) with seamless rising washes, cotton-paper texture, WCAG AA contrast, and an instant customization studio.",
+  "version": "2.2.0",
+  "description": "Nine animated watercolor themes (Light & Dark) with seamless rising washes, cotton-paper texture, WCAG AA contrast, and an instant customization studio.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Use /lavis-studio to make the watercolor washes slower and subtler in chat",

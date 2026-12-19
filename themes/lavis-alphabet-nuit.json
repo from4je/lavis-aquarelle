@@ -1,0 +1,57 @@
+{
+  "id": "lavis-alphabet-nuit",
+  "label": "Lavis Alphabet",
+  "mode": "dark",
+  "seeds": {
+    "background": "#0E1117",
+    "foreground": "#E8EAED",
+    "primary": "#74ACFA",
+    "primaryForeground": "#081426",
+    "codeForeground": "#9AC2FC",
+    "sidebar": "#12161E",
+    "card": "#171C26",
+    "homeGlow": "#4285F438",
+    "border": "#8AB4F824",
+    "cardBorder": "#9AA0A62C",
+    "link": "#8AB4F8",
+    "success": "#5ED480",
+    "warning": "#FCD056",
+    "error": "#F48078",
+    "sidebarStrong": "#0A0D12",
+    "cardStrong": "#1E2432",
+    "borderStrong": "#8AB4F84D",
+    "cardBorderStrong": "#A4C4FA59"
+  },
+  "syntax": {
+    "comment": "#8490A0",
+    "punctuation": "#9AA5B4",
+    "property": "#8AB4F8",
+    "deleted": "#F48078",
+    "inserted": "#5ED480",
+    "tag": "#78AEFA",
+    "constant": "#FCD056",
+    "number": "#FCD056",
+    "string": "#6AD98A",
+    "attrName": "#9EC4FC",
+    "builtin": "#7EB0FA",
+    "operator": "#A2ADBC",
+    "variable": "#E6E8EC",
+    "attrValue": "#6AD98A",
+    "keyword": "#F4857D",
+    "function": "#82B4FC",
+    "className": "#F7CE68",
+    "regex": "#F2996E"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-alphabet-nuit.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/chat-alphabet-nuit.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

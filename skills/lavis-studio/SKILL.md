@@ -27,7 +27,7 @@ direction, soften chat washes for reading, adjust paper tooth, or shift tint.
 This requires **no third-party packages** and runs in under 0.1 seconds.
 
 Available options:
-- `--theme <slug|all>`: `aquarelle`, `sumie`, `botanique`, `cyanotype`, `crepuscule`, `sakura`, `boreal`, `carnet`, or `all`
+- `--theme <slug|all>`: `aquarelle`, `sumie`, `botanique`, `cyanotype`, `crepuscule`, `sakura`, `boreal`, `carnet`, `alphabet`, or `all`
 - `--mode <dark|light|both>` and `--surface <home|chat|both>`
 - `--speed <float>`: `0.5` (meditative), `1.0` (gentle), `2.0` (default lively), `3.0` (dynamic)
 - `--motion <rise|fall|breathe|still>`:

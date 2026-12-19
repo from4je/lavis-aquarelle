@@ -33,6 +33,7 @@ SLUG_TO_PREFIX = {
     "sakura": ("sakura-nuit", "sakura-jour"),
     "boreal": ("boreal-nuit", "boreal-jour"),
     "carnet": ("carnet-nuit", "carnet-jour"),
+    "alphabet": ("alphabet-nuit", "alphabet-jour"),
 }
 
 PAPER_MULT = {"smooth": 0.25, "fine": 1.00, "rough": 1.45}

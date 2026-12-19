@@ -1,0 +1,57 @@
+{
+  "id": "lavis-sumie-jour",
+  "label": "Lavis Sumi-e",
+  "mode": "light",
+  "seeds": {
+    "background": "#F8F5EE",
+    "foreground": "#24211D",
+    "primary": "#855E1A",
+    "primaryForeground": "#FCF9F2",
+    "codeForeground": "#734F14",
+    "sidebar": "#F1ECE2",
+    "card": "#FCF9F3",
+    "homeGlow": "#C99F4C30",
+    "border": "#5A504224",
+    "cardBorder": "#695C4A2B",
+    "link": "#7D5616",
+    "success": "#336B50",
+    "warning": "#8A5610",
+    "error": "#A63A34",
+    "sidebarStrong": "#EAE3D6",
+    "cardStrong": "#FFFDF9",
+    "borderStrong": "#4A41364A",
+    "cardBorderStrong": "#594F4156"
+  },
+  "syntax": {
+    "comment": "#756E64",
+    "punctuation": "#635C52",
+    "property": "#7E5618",
+    "deleted": "#A63A34",
+    "inserted": "#336B50",
+    "tag": "#8C4730",
+    "constant": "#6E4B78",
+    "number": "#8A5612",
+    "string": "#3B664C",
+    "attrName": "#7C541B",
+    "builtin": "#75511E",
+    "operator": "#5F584E",
+    "variable": "#2A2621",
+    "attrValue": "#3B664C",
+    "keyword": "#8A3E3E",
+    "function": "#7F561A",
+    "className": "#4A5966",
+    "regex": "#7E4458"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-sumie-jour.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/chat-sumie-jour.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "id": "lavis-aquarelle-nuit",
+  "label": "Lavis Aquarelle",
+  "mode": "dark",
+  "seeds": {
+    "background": "#0B111E",
+    "foreground": "#E4ECF7",
+    "primary": "#5DA9E9",
+    "primaryForeground": "#081322",
+    "codeForeground": "#8AD0F5",
+    "sidebar": "#0E1626",
+    "card": "#121C30",
+    "homeGlow": "#3A86DB38",
+    "border": "#6EA8DF26",
+    "cardBorder": "#7AB4EB2E",
+    "link": "#79C0FF",
+    "success": "#5ED3B3",
+    "warning": "#F0C674",
+    "error": "#F28B8B",
+    "sidebarStrong": "#090F1B",
+    "cardStrong": "#16233C",
+    "borderStrong": "#7EB8F04D",
+    "cardBorderStrong": "#8BC2F559"
+  },
+  "syntax": {
+    "comment": "#7A93B5",
+    "punctuation": "#92A9C7",
+    "property": "#7CC4FA",
+    "deleted": "#F28B8B",
+    "inserted": "#5ED3B3",
+    "tag": "#6CB6FF",
+    "constant": "#B5A3FA",
+    "number": "#ECC580",
+    "string": "#74D9CB",
+    "attrName": "#9AD6F5",
+    "builtin": "#67B8F8",
+    "operator": "#9FB8D6",
+    "variable": "#DCE8F8",
+    "attrValue": "#74D9CB",
+    "keyword": "#A79BF8",
+    "function": "#6CC2F8",
+    "className": "#8EE0DF",
+    "regex": "#EBAD7C"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-nuit.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/chat-nuit.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

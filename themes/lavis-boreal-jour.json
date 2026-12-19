@@ -1,0 +1,57 @@
+{
+  "id": "lavis-boreal-jour",
+  "label": "Lavis Boréal",
+  "mode": "light",
+  "seeds": {
+    "background": "#F2F6F8",
+    "foreground": "#182933",
+    "primary": "#186473",
+    "primaryForeground": "#F5FCFF",
+    "codeForeground": "#145766",
+    "sidebar": "#E9F0F3",
+    "card": "#FAFDFF",
+    "homeGlow": "#5EB0BF34",
+    "border": "#2E647324",
+    "cardBorder": "#3872822B",
+    "link": "#165D6C",
+    "success": "#246F55",
+    "warning": "#915B12",
+    "error": "#B03B44",
+    "sidebarStrong": "#E0EAEE",
+    "cardStrong": "#FFFFFF",
+    "borderStrong": "#2452614A",
+    "cardBorderStrong": "#2E647356"
+  },
+  "syntax": {
+    "comment": "#5C7380",
+    "punctuation": "#4D6370",
+    "property": "#186473",
+    "deleted": "#B03B44",
+    "inserted": "#246F55",
+    "tag": "#1F6180",
+    "constant": "#5C4794",
+    "number": "#8C5614",
+    "string": "#236D59",
+    "attrName": "#286175",
+    "builtin": "#185D78",
+    "operator": "#4B6573",
+    "variable": "#1B2E38",
+    "attrValue": "#236D59",
+    "keyword": "#4C4B99",
+    "function": "#195D82",
+    "className": "#1E6B6B",
+    "regex": "#8A4B4E"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-boreal-jour.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/chat-boreal-jour.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

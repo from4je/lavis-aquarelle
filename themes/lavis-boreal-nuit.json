@@ -1,0 +1,57 @@
+{
+  "id": "lavis-boreal-nuit",
+  "label": "Lavis Boréal",
+  "mode": "dark",
+  "seeds": {
+    "background": "#07111A",
+    "foreground": "#E2F2F5",
+    "primary": "#4CE0B8",
+    "primaryForeground": "#041A16",
+    "codeForeground": "#80EED2",
+    "sidebar": "#0A1722",
+    "card": "#0E1F2E",
+    "homeGlow": "#2EC49E38",
+    "border": "#58C9B826",
+    "cardBorder": "#68D4C42E",
+    "link": "#66E6CA",
+    "success": "#5CE0A4",
+    "warning": "#EBC674",
+    "error": "#F08B92",
+    "sidebarStrong": "#060F17",
+    "cardStrong": "#13293B",
+    "borderStrong": "#66D4C24D",
+    "cardBorderStrong": "#78E0CE59"
+  },
+  "syntax": {
+    "comment": "#6D91A3",
+    "punctuation": "#88ABBD",
+    "property": "#62DFC4",
+    "deleted": "#F08B92",
+    "inserted": "#5CE0A4",
+    "tag": "#5AD4E8",
+    "constant": "#AE9EF8",
+    "number": "#ECC67C",
+    "string": "#74E6B8",
+    "attrName": "#86E6DF",
+    "builtin": "#54CEE6",
+    "operator": "#92B4C7",
+    "variable": "#DFF0F5",
+    "attrValue": "#74E6B8",
+    "keyword": "#9A9CF8",
+    "function": "#5CD6EE",
+    "className": "#78ECE0",
+    "regex": "#EAB282"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-boreal-nuit.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/chat-boreal-nuit.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

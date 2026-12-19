@@ -1,0 +1,57 @@
+{
+  "id": "lavis-aquarelle-jour",
+  "label": "Lavis Aquarelle",
+  "mode": "light",
+  "seeds": {
+    "background": "#FBF6EE",
+    "foreground": "#2E2119",
+    "primary": "#AE462B",
+    "primaryForeground": "#FFFBF5",
+    "codeForeground": "#963C25",
+    "sidebar": "#F4ECE0",
+    "card": "#FFFBF5",
+    "homeGlow": "#E69B6238",
+    "border": "#8F5B3C26",
+    "cardBorder": "#9C64422E",
+    "link": "#A64428",
+    "success": "#367552",
+    "warning": "#995E10",
+    "error": "#B53838",
+    "sidebarStrong": "#EFE3D2",
+    "cardStrong": "#FFFDF9",
+    "borderStrong": "#7D4B2E4D",
+    "cardBorderStrong": "#8A533459"
+  },
+  "syntax": {
+    "comment": "#7D6453",
+    "punctuation": "#6E5545",
+    "property": "#9B4228",
+    "deleted": "#B53838",
+    "inserted": "#367552",
+    "tag": "#A6402F",
+    "constant": "#874375",
+    "number": "#995715",
+    "string": "#3E6E46",
+    "attrName": "#8E5218",
+    "builtin": "#99442B",
+    "operator": "#755440",
+    "variable": "#3A291F",
+    "attrValue": "#3E6E46",
+    "keyword": "#94385A",
+    "function": "#A14C1E",
+    "className": "#784C26",
+    "regex": "#873E63"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-jour.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/chat-jour.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

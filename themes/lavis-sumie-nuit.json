@@ -1,0 +1,57 @@
+{
+  "id": "lavis-sumie-nuit",
+  "label": "Lavis Sumi-e",
+  "mode": "dark",
+  "seeds": {
+    "background": "#0E0F12",
+    "foreground": "#EAE6DE",
+    "primary": "#DEC074",
+    "primaryForeground": "#17140D",
+    "codeForeground": "#EBD396",
+    "sidebar": "#121317",
+    "card": "#17181E",
+    "homeGlow": "#D9B6642E",
+    "border": "#D6C5A024",
+    "cardBorder": "#DFC8962C",
+    "link": "#E8CC82",
+    "success": "#7FC9A4",
+    "warning": "#EBBF6A",
+    "error": "#EB8A84",
+    "sidebarStrong": "#0A0B0E",
+    "cardStrong": "#1E2028",
+    "borderStrong": "#DFC8964A",
+    "cardBorderStrong": "#EAD4A456"
+  },
+  "syntax": {
+    "comment": "#8E8A82",
+    "punctuation": "#A8A298",
+    "property": "#E2C887",
+    "deleted": "#EB8A84",
+    "inserted": "#7FC9A4",
+    "tag": "#D9B670",
+    "constant": "#D4B3D9",
+    "number": "#E8BC76",
+    "string": "#9ED1B5",
+    "attrName": "#E5CF9B",
+    "builtin": "#D9BD7E",
+    "operator": "#B3ACA0",
+    "variable": "#EAE5DC",
+    "attrValue": "#9ED1B5",
+    "keyword": "#E0A37E",
+    "function": "#E8CA82",
+    "className": "#C7D8D4",
+    "regex": "#E3A088"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-sumie-nuit.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/chat-sumie-nuit.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

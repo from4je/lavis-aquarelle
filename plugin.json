@@ -1,0 +1,33 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "lavis-aquarelle",
+  "displayName": "Lavis Aquarelle",
+  "version": "2.1.0",
+  "description": "Eight animated watercolor themes (Light & Dark) with seamless rising washes, cotton-paper texture, WCAG AA contrast, and an instant customization studio.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Use /lavis-studio to make the watercolor washes slower and subtler in chat",
+    "Use /lavis-studio to switch motion to gentle breathing and rough cold-press paper",
+    "Use /lavis-studio to create a brand-new Light and Dark watercolor palette"
+  ],
+  "author": {
+    "name": "from4je",
+    "url": "https://github.com/from4je"
+  },
+  "homepage": "https://github.com/from4je/lavis-aquarelle",
+  "repository": "https://github.com/from4je/lavis-aquarelle",
+  "license": "MIT",
+  "keywords": [
+    "theme",
+    "themes",
+    "watercolor",
+    "aquarelle",
+    "animated",
+    "wallpaper",
+    "dark-mode",
+    "light-mode",
+    "abstract",
+    "sumi-e",
+    "sakura"
+  ]
+}

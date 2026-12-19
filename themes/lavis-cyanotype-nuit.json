@@ -1,0 +1,57 @@
+{
+  "id": "lavis-cyanotype-nuit",
+  "label": "Lavis Cyanotype",
+  "mode": "dark",
+  "seeds": {
+    "background": "#07131A",
+    "foreground": "#E1F1F7",
+    "primary": "#4CCEE0",
+    "primaryForeground": "#061820",
+    "codeForeground": "#82E2EE",
+    "sidebar": "#0A1922",
+    "card": "#0F222D",
+    "homeGlow": "#2CA8C438",
+    "border": "#62C2D926",
+    "cardBorder": "#72CEE32E",
+    "link": "#68DAF0",
+    "success": "#5ED9AE",
+    "warning": "#ECC674",
+    "error": "#F08A8E",
+    "sidebarStrong": "#061016",
+    "cardStrong": "#132B38",
+    "borderStrong": "#6CCCE04D",
+    "cardBorderStrong": "#7CD8EC59"
+  },
+  "syntax": {
+    "comment": "#7094A8",
+    "punctuation": "#8BAEC2",
+    "property": "#68D4EB",
+    "deleted": "#F08A8E",
+    "inserted": "#5ED9AE",
+    "tag": "#5AC6EB",
+    "constant": "#9EB5FA",
+    "number": "#EAC67C",
+    "string": "#6CE0C8",
+    "attrName": "#8CE2F2",
+    "builtin": "#54C4E6",
+    "operator": "#94B8CC",
+    "variable": "#DDF0F7",
+    "attrValue": "#6CE0C8",
+    "keyword": "#8CA6F8",
+    "function": "#5CD0F0",
+    "className": "#86EAE0",
+    "regex": "#EAB180"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-cyanotype-nuit.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/chat-cyanotype-nuit.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

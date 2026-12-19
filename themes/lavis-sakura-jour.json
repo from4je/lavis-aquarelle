@@ -1,0 +1,57 @@
+{
+  "id": "lavis-sakura-jour",
+  "label": "Lavis Sakura",
+  "mode": "light",
+  "seeds": {
+    "background": "#FCF5F6",
+    "foreground": "#2D1E26",
+    "primary": "#A33A5F",
+    "primaryForeground": "#FFF8FA",
+    "codeForeground": "#8E3152",
+    "sidebar": "#F5EAED",
+    "card": "#FFFBFD",
+    "homeGlow": "#EB96B038",
+    "border": "#8F4E6624",
+    "cardBorder": "#9E58722B",
+    "link": "#9B365A",
+    "success": "#316F52",
+    "warning": "#965B12",
+    "error": "#B5364B",
+    "sidebarStrong": "#EDE0E4",
+    "cardStrong": "#FFFFFF",
+    "borderStrong": "#7A40564A",
+    "cardBorderStrong": "#8A496156"
+  },
+  "syntax": {
+    "comment": "#826673",
+    "punctuation": "#705663",
+    "property": "#9A395B",
+    "deleted": "#B5364B",
+    "inserted": "#316F52",
+    "tag": "#A63D5C",
+    "constant": "#78448C",
+    "number": "#965618",
+    "string": "#346D4E",
+    "attrName": "#8C4D26",
+    "builtin": "#8F3B64",
+    "operator": "#735664",
+    "variable": "#33222B",
+    "attrValue": "#346D4E",
+    "keyword": "#9E3660",
+    "function": "#6B458F",
+    "className": "#3A6B5C",
+    "regex": "#944658"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-sakura-jour.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/chat-sakura-jour.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

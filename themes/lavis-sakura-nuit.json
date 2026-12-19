@@ -1,0 +1,57 @@
+{
+  "id": "lavis-sakura-nuit",
+  "label": "Lavis Sakura",
+  "mode": "dark",
+  "seeds": {
+    "background": "#110E1A",
+    "foreground": "#F2E9EF",
+    "primary": "#EEA6BF",
+    "primaryForeground": "#1E0E17",
+    "codeForeground": "#F7C4D6",
+    "sidebar": "#161221",
+    "card": "#1C172B",
+    "homeGlow": "#E084A638",
+    "border": "#E5A0BA26",
+    "cardBorder": "#EEAEC62E",
+    "link": "#F4B4CB",
+    "success": "#74D4B0",
+    "warning": "#F0C578",
+    "error": "#F28A96",
+    "sidebarStrong": "#0D0A15",
+    "cardStrong": "#241D36",
+    "borderStrong": "#EEAEC64D",
+    "cardBorderStrong": "#F5BED259"
+  },
+  "syntax": {
+    "comment": "#968196",
+    "punctuation": "#B09AB0",
+    "property": "#F2B0C7",
+    "deleted": "#F28A96",
+    "inserted": "#74D4B0",
+    "tag": "#EB9AB8",
+    "constant": "#C6A8FA",
+    "number": "#F0C582",
+    "string": "#8ED9BE",
+    "attrName": "#F7C4D4",
+    "builtin": "#E6A0C4",
+    "operator": "#BAA4BA",
+    "variable": "#EFE5EC",
+    "attrValue": "#8ED9BE",
+    "keyword": "#F09CC0",
+    "function": "#D4AEFA",
+    "className": "#A6D6C8",
+    "regex": "#F0B490"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-sakura-nuit.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/chat-sakura-nuit.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

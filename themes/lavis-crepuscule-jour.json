@@ -1,0 +1,57 @@
+{
+  "id": "lavis-crepuscule-jour",
+  "label": "Lavis Crépuscule",
+  "mode": "light",
+  "seeds": {
+    "background": "#F9F3F5",
+    "foreground": "#2B1F33",
+    "primary": "#6C429E",
+    "primaryForeground": "#FDF9FF",
+    "codeForeground": "#5C368A",
+    "sidebar": "#F2E9EE",
+    "card": "#FFFBFD",
+    "homeGlow": "#A67BD434",
+    "border": "#6E489424",
+    "cardBorder": "#7A52A32B",
+    "link": "#643B94",
+    "success": "#337055",
+    "warning": "#965A13",
+    "error": "#B23754",
+    "sidebarStrong": "#EAE0E6",
+    "cardStrong": "#FFFFFF",
+    "borderStrong": "#5E3B824A",
+    "cardBorderStrong": "#6C449456"
+  },
+  "syntax": {
+    "comment": "#7A6785",
+    "punctuation": "#6A5775",
+    "property": "#6C429E",
+    "deleted": "#B23754",
+    "inserted": "#337055",
+    "tag": "#7D3E8A",
+    "constant": "#8C3E6B",
+    "number": "#945716",
+    "string": "#386E52",
+    "attrName": "#764A94",
+    "builtin": "#634096",
+    "operator": "#6B5878",
+    "variable": "#31233B",
+    "attrValue": "#386E52",
+    "keyword": "#993B62",
+    "function": "#56499E",
+    "className": "#47598F",
+    "regex": "#8F485E"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-crepuscule-jour.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/chat-crepuscule-jour.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

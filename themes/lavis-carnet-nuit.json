@@ -1,0 +1,57 @@
+{
+  "id": "lavis-carnet-nuit",
+  "label": "Lavis Carnet",
+  "mode": "dark",
+  "seeds": {
+    "background": "#15100C",
+    "foreground": "#EFE6DA",
+    "primary": "#E5B267",
+    "primaryForeground": "#1E140B",
+    "codeForeground": "#F0CA8E",
+    "sidebar": "#1A140F",
+    "card": "#211913",
+    "homeGlow": "#D4954636",
+    "border": "#D9B28226",
+    "cardBorder": "#E3BE902E",
+    "link": "#F0C078",
+    "success": "#8EC98A",
+    "warning": "#F0BD68",
+    "error": "#EB8A7A",
+    "sidebarStrong": "#100C09",
+    "cardStrong": "#2B2119",
+    "borderStrong": "#E3BE904D",
+    "cardBorderStrong": "#ECCBA059"
+  },
+  "syntax": {
+    "comment": "#9C8672",
+    "punctuation": "#B59F8A",
+    "property": "#E8BA76",
+    "deleted": "#EB8A7A",
+    "inserted": "#8EC98A",
+    "tag": "#E0A46C",
+    "constant": "#D9A8B8",
+    "number": "#F0C478",
+    "string": "#A8CC8E",
+    "attrName": "#ECC78C",
+    "builtin": "#DFAD72",
+    "operator": "#BDA690",
+    "variable": "#EFE5D8",
+    "attrValue": "#A8CC8E",
+    "keyword": "#E69878",
+    "function": "#ECC07A",
+    "className": "#D4C496",
+    "regex": "#E3A07C"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-carnet-nuit.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/chat-carnet-nuit.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

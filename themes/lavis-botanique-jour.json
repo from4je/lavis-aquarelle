@@ -1,0 +1,57 @@
+{
+  "id": "lavis-botanique-jour",
+  "label": "Lavis Botanique",
+  "mode": "light",
+  "seeds": {
+    "background": "#F4F5EE",
+    "foreground": "#1E2C27",
+    "primary": "#2B6E59",
+    "primaryForeground": "#F7FAF7",
+    "codeForeground": "#235C4A",
+    "sidebar": "#EBEEE4",
+    "card": "#FAFCF7",
+    "homeGlow": "#6CA38B34",
+    "border": "#3D635424",
+    "cardBorder": "#4873622B",
+    "link": "#266551",
+    "success": "#2B7047",
+    "warning": "#915B13",
+    "error": "#AD3D3D",
+    "sidebarStrong": "#E3E8DB",
+    "cardStrong": "#FFFFFF",
+    "borderStrong": "#3254474A",
+    "cardBorderStrong": "#3D635456"
+  },
+  "syntax": {
+    "comment": "#62756C",
+    "punctuation": "#54665E",
+    "property": "#2A6B56",
+    "deleted": "#AD3D3D",
+    "inserted": "#2B7047",
+    "tag": "#346E5A",
+    "constant": "#734B78",
+    "number": "#8E5718",
+    "string": "#3C6E3E",
+    "attrName": "#6E5A24",
+    "builtin": "#28655E",
+    "operator": "#52665D",
+    "variable": "#22332D",
+    "attrValue": "#3C6E3E",
+    "keyword": "#7E4554",
+    "function": "#276652",
+    "className": "#5A5A2B",
+    "regex": "#8A4D38"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-botanique-jour.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/chat-botanique-jour.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

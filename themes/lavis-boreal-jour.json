@@ -44,14 +44,14 @@
   },
   "wallpapers": {
     "home": {
-      "src": "assets/home-boreal-jour.svg",
+      "src": "assets/lavis-boreal-jour.svg",
       "rendering": "auto",
       "opacity": 1
     },
     "chat": {
-      "src": "assets/chat-boreal-jour.svg",
+      "src": "assets/lavis-boreal-jour.svg",
       "rendering": "auto",
-      "opacity": 1
+      "opacity": 0.62
     }
   }
 }

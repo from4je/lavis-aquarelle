@@ -44,14 +44,14 @@
   },
   "wallpapers": {
     "home": {
-      "src": "assets/home-carnet-jour.svg",
+      "src": "assets/lavis-carnet-jour.svg",
       "rendering": "auto",
       "opacity": 1
     },
     "chat": {
-      "src": "assets/chat-carnet-jour.svg",
+      "src": "assets/lavis-carnet-jour.svg",
       "rendering": "auto",
-      "opacity": 1
+      "opacity": 0.62
     }
   }
 }

@@ -2,9 +2,7 @@
 
 A collection of **9 paired Light & Dark abstract animated watercolor themes** (18 themes total) plus an interactive **`/lavis-studio`** customization skill for Antigravity.
 
-Each theme pairs shader-generated organic watercolor washes with cold-press cotton-paper texture, capillary drying edges, and seamless 60 FPS GPU-composited upward motion—designed to frame Home and Chat views while keeping prose and syntax highlighting effortless to read.
-
-![Lavis Aquarelle — 9 Animated Light & Dark Watercolor Themes](docs/preview-live.gif)
+Each theme pairs seamless XY-tileable organic watercolor washes over **stationary cold-press cotton-paper texture** with subtle chromatic breathing, **unified Home & Chat transitions**, responsive narrow-pane softening, and 60 FPS GPU animation.
 
 ## In Action in Antigravity
 
@@ -13,6 +11,8 @@ Each theme pairs shader-generated organic watercolor washes with cold-press cott
 | ![Lavis Aquarelle Dark inside Antigravity](docs/in-action-dark.gif) | ![Lavis Aquarelle Light inside Antigravity](docs/in-action-light.gif) |
 
 ## Included Themes
+
+![Lavis Aquarelle — All 9 Light & Dark Watercolor Palettes](docs/preview.png)
 
 Every preset ships with matching **Dark** and **Light** variants under one shared label:
 
@@ -30,33 +30,41 @@ Every preset ships with matching **Dark** and **Light** variants under one share
 
 ## Interactive Studio (`/lavis-studio`)
 
-Invoke `/lavis-studio` in Antigravity (or click any starter prompt chip) to customize your themes on the fly:
+Invoke `/lavis-studio` in Antigravity (or click any starter prompt chip) to customize your themes instantaneously with zero dependencies:
 
-- **Flow speed & motion mode** — switch instantly between seamless upward `rise`, gentle downward `fall`, floating `breathe`, or `still` painting at any speed multiplier (`0.5x`–`3.0x`).
-- **Chat readability intensity** — dial washes to `subtle`, `balanced`, or `vivid` independently on Home or Chat.
-- **Paper grain texture** — switch between `smooth` (satin), `fine` (cold-press), or `rough` (pronounced cotton deckle).
-- **Hue & saturation shifts** — tint any theme instantaneously with zero asset regeneration.
-- **Custom Light & Dark palettes** — describe any mood or brand palette to generate a brand-new WCAG AA verified watercolor theme.
-
-You can also run the bundled zero-dependency tuner directly from the terminal:
+- **6 seamless GPU motion modes** — `rise`, `fall`, `diagonal`, `parallax-4d` (4-direction parallax), `breathe`, or `still`, at any speed (`0.5x`–`3.0x`).
+- **Curated quick profiles** — `default`, `zen`, `focus`, `dynamic`, or `gallery`.
+- **Ambient chromatic breathing** — subtle 56-second light/hue drift (`--chroma on|off`).
+- **Independent Home & Chat softness** — dial `--chat-opacity`, `--home-opacity`, `--intensity`, `--paper` (`smooth` / `fine` / `rough`), and `--hue` / `--saturate` cumulatively.
+- **Portable presets** — save and reload your customizations across plugin updates (`--save-preset` / `--load-preset`).
+- **Custom Light & Dark palettes** — describe any mood or brand palette to generate a new WCAG AA verified theme.
 
 ```bash
-# Make chat washes calmer and slower while keeping Home lively
-python3 scripts/tune_lavis.py --surface chat --intensity subtle --speed 1.2
+# Apply a calm meditative preset
+python3 scripts/tune_lavis.py --profile zen
 
-# Switch Sakura to gentle breathing with rough cold-press paper
-python3 scripts/tune_lavis.py --theme sakura --motion breathe --paper rough
+# Switch all themes to 4-direction parallax over stationary cotton paper
+python3 scripts/tune_lavis.py --motion parallax-4d --speed 1.6
 
-# Reset all themes to default settings
+# Soften Chat wash opacity while keeping Home vivid, and save your preset
+python3 scripts/tune_lavis.py --chat-opacity 0.45 --save-preset ~/.config/lavis-preset.json
+
+# Inspect current settings or reset to defaults
+python3 scripts/tune_lavis.py --status
 python3 scripts/tune_lavis.py --reset
 ```
 
 ## Features
 
-- **Seamless 60 FPS GPU animation** — vertically tileable watercolor washes and cotton-paper tooth glide smoothly with subtle parallax and zero seams.
-- **Readable by design** — WCAG AA verified UI tokens and Prism syntax highlighting across all 18 themes.
-- **Accessible** — automatically pauses animations when `prefers-reduced-motion: reduce` is enabled.
-- **Self-contained** — pure local SVG assets (`<= 512 KiB` each), zero external requests, zero runtime scripts, and zero third-party dependencies for instant tuning.
+- **Smooth Home ↔ Chat continuity** — Home and Chat share the exact same unified SVG asset with gentler Chat surface opacity, eliminating jarring artwork jumps and halving plugin size.
+- **Stationary cotton paper + XY-tileable 60 FPS GPU washes** — washes glide seamlessly in any direction across stationary cold-press paper fibers with zero seams.
+- **Responsive & accessible by design** — embedded SVG `@media` rules automatically soften washes on narrow/portrait chat panes (`max-width: 960px`), lower opacity for `prefers-contrast: more`, and pause motion for `prefers-reduced-motion: reduce`.
+- **WCAG AA verified** — all 18 themes meet contrast targets across UI tokens and Prism syntax highlighting.
+- **Self-contained** — 18 local SVG assets (`<= 480 KiB` each), zero external requests, zero runtime scripts, and stdlib-only instant tuning.
+
+## Companion GNOME Desktop Edition
+
+Want matching live GPU GLSL wallpapers and airy static 1080p desktop backgrounds for Ubuntu / GNOME 48–50? Check out **[from4je/lavis-aquarelle-gnome](https://github.com/from4je/lavis-aquarelle-gnome)**.
 
 ## Installation
 

@@ -80,7 +80,7 @@ COLLECTIONS = [
                 ((0.18, 0.42, 0.88), (0.26, 0.52, 0.94), (0.12, 0.28, 0.72), 0.70, 0.32),
                 ((0.16, 0.58, 0.88), (0.28, 0.68, 0.92), (0.10, 0.38, 0.70), 0.64, 0.30),
                 ((0.30, 0.64, 0.98), (0.42, 0.74, 0.99), (0.18, 0.44, 0.84), 0.50, 0.26),
-                ((0.46, 0.72, 0.98), (0.58, 0.82, 1.00), (0.26, 0.48, 0.88), 0.36, 0.25),
+                ((0.24, 0.54, 0.96), (0.38, 0.70, 1.00), (0.14, 0.36, 0.80), 0.42, 0.25),
             ],
             "col_colors": ("#5DA9E9", "#3B7AD9", "#8CD0FA"),
             "seed_base": 310,
@@ -777,50 +777,58 @@ def get_paper_tile(dark=False):
     return res
 
 
-def render_tileable_y_wash(
+def fbm_periodic_xy(xn, yn, seed, octaves):
+    """Strictly 1-periodic 2D fBm in BOTH x and y -> seamless rise, diagonal, and 4D parallax!"""
+    rng = np.random.default_rng(seed)
+    out = np.zeros_like(xn, dtype=np.float32)
+    amp_sum = 0.0
+    for gx, gy, amp in octaves:
+        grid = rng.uniform(-1.0, 1.0, (gy, gx)).astype(np.float32)
+        ox = float(rng.uniform(0.0, gx))
+        oy = float(rng.uniform(0.0, gy))
+        out += amp * sample_periodic(grid, xn * gx + ox, yn * gy + oy)
+        amp_sum += amp
+    return out / max(amp_sum, 1e-6)
+
+
+def render_tileable_xy_wash(
     w, h, seed, lobes, color_inner, color_mid, color_edge,
-    max_alpha=0.90, threshold=0.33, softness=0.145, edge_boost=0.50,
-    hollow=0.30, gran_amp=0.18, fade_left=True, fade_right=True,
+    max_alpha=0.90, threshold=0.38, softness=0.145, edge_boost=0.50,
+    hollow=0.30, gran_amp=0.18,
 ):
+    """Render an RGBA watercolor layer that tiles seamlessly in BOTH X and Y (zero seams in any direction)."""
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     xn = xx / float(w)
     yn = yy / float(h)
     aspect = w / float(h)
-    x = xn * aspect
-    y = yn
 
-    qx = fbm_periodic_y(x, y, seed + 1, [(5, 3, 1.0, 2.2), (10, 6, 0.50, 4.4), (20, 12, 0.22, 8.8)])
-    qy = fbm_periodic_y(x, y, seed + 2, [(5, 3, 1.0, 2.2), (10, 6, 0.50, 4.4), (20, 12, 0.22, 8.8)])
-    xw1 = x + 0.21 * qx
-    yw1 = y + 0.16 * qy
+    qx = fbm_periodic_xy(xn, yn, seed + 1, [(4, 3, 1.0), (8, 6, 0.50), (16, 12, 0.22)])
+    qy = fbm_periodic_xy(xn, yn, seed + 2, [(4, 3, 1.0), (8, 6, 0.50), (16, 12, 0.22)])
+    xw1 = xn + 0.16 * qx
+    yw1 = yn + 0.16 * qy
 
-    rx = fbm_periodic_y(xw1, yw1, seed + 3, [(7, 4, 1.0, 3.2), (14, 8, 0.45, 6.4)])
-    ry = fbm_periodic_y(xw1, yw1, seed + 4, [(7, 4, 1.0, 3.2), (14, 8, 0.45, 6.4)])
-    xw = x + 0.21 * qx + 0.12 * rx
-    yw = y + 0.16 * qy + 0.10 * ry
+    rx = fbm_periodic_xy(xw1, yw1, seed + 3, [(6, 4, 1.0), (12, 8, 0.45)])
+    ry = fbm_periodic_xy(xw1, yw1, seed + 4, [(6, 4, 1.0), (12, 8, 0.45)])
+    xw = xn + 0.16 * qx + 0.09 * rx
+    yw = yn + 0.16 * qy + 0.10 * ry
 
     env = np.zeros((h, w), dtype=np.float32)
     for cx_n, cy_n, rx_n, ry_n, ang, weight in lobes:
         ca, sa = math.cos(ang), math.sin(ang)
-        dx = xw - cx_n * aspect
-        for shift_y in (-1.0, 0.0, 1.0):
-            dy = yw - (cy_n + shift_y)
-            u = (dx * ca + dy * sa) / (rx_n * aspect)
-            v = (-dx * sa + dy * ca) / ry_n
-            env += weight * np.exp(-1.45 * (u * u + v * v)).astype(np.float32)
+        for shift_x in (-1.0, 0.0, 1.0):
+            dx = (xw - (cx_n + shift_x)) * aspect
+            for shift_y in (-1.0, 0.0, 1.0):
+                dy = yw - (cy_n + shift_y)
+                u = (dx * ca + dy * sa) / (rx_n * aspect)
+                v = (-dx * sa + dy * ca) / ry_n
+                env += weight * np.exp(-1.55 * (u * u + v * v)).astype(np.float32)
 
-    f_main = fbm_periodic_y(xw, yw, seed + 10, [(6, 4, 1.0, 3.0), (12, 8, 0.54, 6.0), (24, 16, 0.26, 12.0)])
-    f_fine = fbm_periodic_y(xw, yw, seed + 11, [(22, 14, 1.0, 13.0), (42, 28, 0.48, 26.0)])
-    gran_field = fbm_periodic_y(x, y, seed + 20, [(14, 10, 0.50, 9.0), (32, 22, 0.30, 22.0), (76, 52, 0.20, 52.0)])
+    f_main = fbm_periodic_xy(xw, yw, seed + 10, [(5, 4, 1.0), (10, 8, 0.54), (20, 16, 0.26)])
+    f_fine = fbm_periodic_xy(xw, yw, seed + 11, [(18, 14, 1.0), (36, 28, 0.48)])
+    gran_field = fbm_periodic_xy(xn, yn, seed + 20, [(12, 10, 0.50), (26, 22, 0.30), (62, 52, 0.20)])
     granulation = np.clip(1.0 + gran_amp * gran_field, 0.72, 1.28)
 
-    safe_x = np.ones((h, w), dtype=np.float32)
-    if fade_left:
-        safe_x *= smoothstep(0.02, 0.14, xn)
-    if fade_right:
-        safe_x *= smoothstep(0.02, 0.14, 1.0 - xn)
-
-    wet = (env + 0.35 * f_main + 0.12 * f_fine) * safe_x
+    wet = env + 0.34 * f_main + 0.12 * f_fine
     outer = smoothstep(threshold - softness, threshold + softness * 0.92, wet)
     interior = smoothstep(threshold + 0.13, threshold + 0.50, wet)
     body = outer * (1.0 - hollow * 0.52 * interior)
@@ -829,7 +837,7 @@ def render_tileable_y_wash(
     ring_w = max(softness * 0.56, 0.038)
     ring = np.exp(-0.5 * ((wet - ring_c) / ring_w) ** 2).astype(np.float32)
     ring_var = smoothstep(-0.32, 0.42, f_fine + 0.35 * gran_field)
-    edge = ring * (0.45 + 0.85 * ring_var) * edge_boost * safe_x
+    edge = ring * (0.45 + 0.85 * ring_var) * edge_boost
 
     alpha = np.clip((body * granulation + edge * (0.72 + 0.55 * granulation)) * max_alpha, 0.0, 1.0)
     alpha = np.where(alpha < 0.004, 0.0, alpha)
@@ -852,52 +860,41 @@ def render_tileable_y_wash(
     return Image.fromarray(rgba, mode="RGBA")
 
 
-def build_rising_svg(cfg, surface, out_path, speed=2.0, is_dark=False):
-    """Build one seamlessly rising home or chat SVG (<= 512 KiB) with GPU <pattern> tiling."""
+def build_unified_svg(cfg, out_path, speed=2.0, is_dark=False):
+    """Build one unified XY-tileable, stationary-paper, responsive, chroma-breathing SVG (<= 485 KiB) shared by Home & Chat."""
     t0 = time.time()
-    is_home = surface == "home"
-    vw, vh = (1920, 1080) if is_home else (1920, 1200)
-    tile_h = 1024
+    vw, vh = 1920, 1080
+    tile_w, tile_h = 1920, 1024
     paper_b64, _ = get_paper_tile(dark=is_dark)
 
     bg_top, bg_mid, bg_bot = cfg["bg_grad"]
     blend_mode = "screen" if is_dark else "multiply"
     paper_blend = "soft-light" if is_dark else "multiply"
-    paper_op = ("0.24" if is_home else "0.18") if is_dark else ("0.70" if is_home else "0.52")
+    paper_op = "0.22" if is_dark else "0.64"
 
-    sw, sh = (920, 680) if is_home else (780, 680)
-    seed_base = cfg["seed_base"] + (0 if is_home else 20)
+    sw, sh = 960, 560
+    seed_base = cfg["seed_base"]
 
-    if is_home:
-        layout = [
-            ([(0.36, 0.25, 0.34, 0.27, -0.24, 1.02), (0.64, 0.72, 0.32, 0.26, 0.20, 0.96)], -180, 1480, False, True),
-            ([(0.56, 0.30, 0.34, 0.28, 0.22, 1.02), (0.34, 0.78, 0.30, 0.25, -0.18, 0.95)], 620, 1480, True, False),
-            ([(0.44, 0.45, 0.32, 0.25, 0.24, 1.00), (0.62, 0.92, 0.28, 0.24, -0.22, 0.92)], 140, 1380, True, True),
-            ([(0.52, 0.16, 0.30, 0.25, -0.20, 0.98), (0.38, 0.62, 0.30, 0.25, 0.24, 0.94)], 460, 1400, True, True),
-        ]
-    else:
-        layout = [
-            ([(0.30, 0.24, 0.36, 0.28, -0.24, 1.04), (0.42, 0.74, 0.32, 0.24, 0.18, 0.92)], -140, 980, False, True),
-            ([(0.70, 0.32, 0.36, 0.28, 0.24, 1.04), (0.58, 0.80, 0.32, 0.24, -0.18, 0.92)], 1080, 980, True, False),
-            ([(0.26, 0.56, 0.34, 0.26, 0.22, 0.98), (0.38, 0.06, 0.30, 0.24, -0.16, 0.90)], -160, 940, False, True),
-            ([(0.74, 0.60, 0.34, 0.26, -0.22, 0.98), (0.60, 0.10, 0.30, 0.24, 0.18, 0.90)], 1140, 940, True, False),
-        ]
+    # Full-1920px XY-tileable sculpted lobes (zero visible horizontal repetition!) framing left/right flanks cleanly
+    layout = [
+        [(0.16, 0.24, 0.24, 0.26, -0.26, 1.04), (0.84, 0.72, 0.24, 0.25,  0.22, 0.98)],
+        [(0.82, 0.26, 0.25, 0.26,  0.24, 1.04), (0.18, 0.76, 0.24, 0.25, -0.20, 0.96)],
+        [(0.32, 0.48, 0.22, 0.23,  0.26, 0.98), (0.94, 0.92, 0.22, 0.22, -0.24, 0.92)],
+        [(0.68, 0.14, 0.22, 0.23, -0.22, 0.96), (0.06, 0.62, 0.22, 0.22,  0.24, 0.92)],
+    ]
 
     sprite_imgs = []
-    for idx, (wash, (lobes, px, dw, fl, fr)) in enumerate(zip(cfg["washes"], layout)):
-        c_in, c_md, c_ed, op_home, op_chat = wash
-        im = render_tileable_y_wash(
+    for idx, (wash, lobes) in enumerate(zip(cfg["washes"], layout)):
+        c_in, c_md, c_ed, op_home, _op_chat = wash
+        im = render_tileable_xy_wash(
             sw, sh, seed_base + idx * 11, lobes, c_in, c_md, c_ed,
-            max_alpha=0.90, threshold=0.33, softness=0.145,
+            max_alpha=0.90, threshold=0.39, softness=0.140,
             edge_boost=0.44 if is_dark else 0.52,
             hollow=0.30, gran_amp=0.14 if is_dark else 0.20,
-            fade_left=fl, fade_right=fr,
         )
-        sprite_imgs.append((idx + 1, im, px, dw, op_home if is_home else op_chat))
+        sprite_imgs.append((idx + 1, im, op_home))
 
-    # Speed scaling relative to baseline speed=2.0
     sp = max(speed, 0.25) / 2.0
-    d_paper = 4.5 / sp
     d_r = [16.5 / sp, 19.5 / sp, 14.0 / sp, 22.0 / sp]
     d_s = [11.5 / sp, 14.5 / sp, 18.5 / sp, 21.5 / sp]
 
@@ -910,61 +907,56 @@ def build_rising_svg(cfg, surface, out_path, speed=2.0, is_dark=False):
     def assemble(q, aq, sf):
         def_pats = []
         groups = []
-        for lid, im, px, dw, op in sprite_imgs:
+        # Distinct x-offsets per layer so patterns never stack identically
+        x_offs = [0, 340, 680, 980]
+        for (lid, im, op), xo in zip(sprite_imgs, x_offs):
             use_im = im if sf >= 0.999 else im.resize((int(im.width * sf), int(im.height * sf)), Image.Resampling.LANCZOS)
             b64, _ = encode_rgba(use_im, q, aq)
             def_pats.append(
-                f'    <pattern id="pat-{lid}" x="{px}" y="0" width="{dw}" height="{tile_h}" patternUnits="userSpaceOnUse">\n'
-                f'      <image href="data:image/webp;base64,{b64}" width="{dw}" height="{tile_h}" preserveAspectRatio="none"/>\n'
+                f'    <pattern id="pat-{lid}" x="{xo}" y="0" width="{tile_w}" height="{tile_h}" patternUnits="userSpaceOnUse">\n'
+                f'      <image href="data:image/webp;base64,{b64}" width="{tile_w}" height="{tile_h}" preserveAspectRatio="none"/>\n'
                 f'    </pattern>'
             )
+            # 3x3 tiled rect (-tile_w .. +2*tile_w, -tile_h .. +2*tile_h) supports seamless rise, fall, diagonal & 4D parallax!
             groups.append(
-                f'    <g class="s{lid}" opacity="{op:.2f}">\n'
-                f'      <g class="r{lid}">\n'
-                f'        <rect x="{px}" y="0" width="{dw}" height="{tile_h * 3}" fill="url(#pat-{lid})"/>\n'
-                f'      </g>\n'
-                f'    </g>'
+                f'        <g class="s{lid}" opacity="{op:.2f}">\n'
+                f'          <g class="r{lid}">\n'
+                f'            <rect x="-{tile_w}" y="-{tile_h}" width="{tile_w * 3 + vw}" height="{tile_h * 3 + vh}" fill="url(#pat-{lid})"/>\n'
+                f'          </g>\n'
+                f'        </g>'
             )
-
-        veil_def = ""
-        veil_rect = ""
-        if is_home:
-            veil_def = f'''
-    <linearGradient id="bot-veil" x1="0%" y1="62%" x2="0%" y2="96%">
-      <stop offset="0%" stop-color="{bg_mid}" stop-opacity="0"/>
-      <stop offset="100%" stop-color="{bg_mid}" stop-opacity="1"/>
-    </linearGradient>'''
-            veil_rect = f'  <rect width="{vw}" height="{vh}" fill="url(#bot-veil)"/>'
-        else:
-            veil_def = f'''
-    <linearGradient id="center-calm" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="{bg_mid}" stop-opacity="0"/>
-      <stop offset="22%" stop-color="{bg_mid}" stop-opacity="0.30"/>
-      <stop offset="50%" stop-color="{bg_mid}" stop-opacity="0.65"/>
-      <stop offset="78%" stop-color="{bg_mid}" stop-opacity="0.30"/>
-      <stop offset="100%" stop-color="{bg_mid}" stop-opacity="0"/>
-    </linearGradient>'''
-            veil_rect = f'  <rect width="{vw}" height="{vh}" fill="url(#center-calm)"/>'
 
         return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {vw} {vh}" preserveAspectRatio="xMidYMid slice">
   <style>
-    @keyframes risePaper {{ from {{ transform: translateY(0px); }} to {{ transform: translateY(-256px); }} }}
-    @keyframes riseWash {{ from {{ transform: translateY(0px); }} to {{ transform: translateY(-{tile_h}px); }} }}
-    @keyframes sway1 {{ 0%, 100% {{ transform: translateX(0px) scaleX(1.00); }} 50% {{ transform: translateX(36px) scaleX(1.04); }} }}
-    @keyframes sway2 {{ 0%, 100% {{ transform: translateX(0px) scaleX(1.02); }} 50% {{ transform: translateX(-40px) scaleX(0.97); }} }}
-    @keyframes sway3 {{ 0%, 100% {{ transform: translateX(0px) scaleX(0.98); }} 50% {{ transform: translateX(30px) scaleX(1.05); }} }}
-    @keyframes sway4 {{ 0%, 100% {{ transform: translateX(0px) scaleX(1.01); }} 50% {{ transform: translateX(-34px) scaleX(0.96); }} }}
-    .paper-rise {{ animation: risePaper {d_paper:.2f}s linear infinite; }}
+    /* lavis: speed={speed:.2f} motion=rise chroma=on */
+    @keyframes riseWash {{ from {{ transform: translate3d(0px, 0px, 0px); }} to {{ transform: translate3d(0px, -{tile_h}px, 0px); }} }}
+    @keyframes sway1 {{ 0%, 100% {{ transform: translateX(0px); }} 50% {{ transform: translateX(34px); }} }}
+    @keyframes sway2 {{ 0%, 100% {{ transform: translateX(0px); }} 50% {{ transform: translateX(-38px); }} }}
+    @keyframes sway3 {{ 0%, 100% {{ transform: translateX(0px); }} 50% {{ transform: translateX(28px); }} }}
+    @keyframes sway4 {{ 0%, 100% {{ transform: translateX(0px); }} 50% {{ transform: translateX(-32px); }} }}
+    @keyframes chromaDrift {{
+      0%, 100% {{ filter: hue-rotate(0deg) saturate(1.00); }}
+      33% {{ filter: hue-rotate(5deg) saturate(1.04); }}
+      66% {{ filter: hue-rotate(-5deg) saturate(0.97); }}
+    }}
+    .chroma-wrap {{ animation: chromaDrift 56.0s ease-in-out infinite; }}
     .r1 {{ animation: riseWash {d_r[0]:.2f}s linear -2.0s infinite; }}
     .r2 {{ animation: riseWash {d_r[1]:.2f}s linear -7.5s infinite; }}
     .r3 {{ animation: riseWash {d_r[2]:.2f}s linear -4.2s infinite; }}
     .r4 {{ animation: riseWash {d_r[3]:.2f}s linear -11.0s infinite; }}
-    .s1 {{ transform-origin: 50% 50%; animation: sway1 {d_s[0]:.2f}s ease-in-out -2s infinite; }}
-    .s2 {{ transform-origin: 50% 50%; animation: sway2 {d_s[1]:.2f}s ease-in-out -5s infinite; }}
-    .s3 {{ transform-origin: 50% 50%; animation: sway3 {d_s[2]:.2f}s ease-in-out -8s infinite; }}
-    .s4 {{ transform-origin: 50% 50%; animation: sway4 {d_s[3]:.2f}s ease-in-out -11s infinite; }}
+    .s1 {{ animation: sway1 {d_s[0]:.2f}s ease-in-out -2s infinite; }}
+    .s2 {{ animation: sway2 {d_s[1]:.2f}s ease-in-out -5s infinite; }}
+    .s3 {{ animation: sway3 {d_s[2]:.2f}s ease-in-out -8s infinite; }}
+    .s4 {{ animation: sway4 {d_s[3]:.2f}s ease-in-out -11s infinite; }}
+    @media (max-width: 960px), (orientation: portrait) {{
+      .wash-stage {{ opacity: 0.72; }}
+      .s1, .s2, .s3, .s4 {{ animation-play-state: paused; }}
+    }}
+    @media (prefers-contrast: more) {{
+      .wash-stage {{ opacity: 0.42 !important; }}
+    }}
     @media (prefers-reduced-motion: reduce) {{
-      .paper-rise, .r1, .r2, .r3, .r4, .s1, .s2, .s3, .s4 {{ animation: none !important; }}
+      .r1, .r2, .r3, .r4, .s1, .s2, .s3, .s4, .chroma-wrap {{ animation: none !important; }}
     }}
   </style>
   <defs>
@@ -976,35 +968,44 @@ def build_rising_svg(cfg, surface, out_path, speed=2.0, is_dark=False):
     <pattern id="paper-tooth" width="256" height="256" patternUnits="userSpaceOnUse">
       <image href="data:image/webp;base64,{paper_b64}" width="256" height="256"/>
     </pattern>
-{chr(10).join(def_pats)}{veil_def}
+{chr(10).join(def_pats)}
+    <linearGradient id="center-calm" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="{bg_mid}" stop-opacity="0"/>
+      <stop offset="18%" stop-color="{bg_mid}" stop-opacity="0.16"/>
+      <stop offset="50%" stop-color="{bg_mid}" stop-opacity="0.56"/>
+      <stop offset="82%" stop-color="{bg_mid}" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="{bg_mid}" stop-opacity="0"/>
+    </linearGradient>
   </defs>
   <rect width="{vw}" height="{vh}" fill="url(#paper-bg)"/>
-  <g class="paper-rise">
-    <rect width="{vw}" height="{vh + 256}" fill="url(#paper-tooth)" opacity="{paper_op}" style="mix-blend-mode:{paper_blend}"/>
-  </g>
-  <g style="mix-blend-mode:{blend_mode}">
+  <!-- Stationary cold-press Arches cotton paper tooth -->
+  <rect width="{vw}" height="{vh}" fill="url(#paper-tooth)" opacity="{paper_op}" style="mix-blend-mode:{paper_blend}"/>
+  <g class="wash-stage">
+    <g class="chroma-wrap">
+      <g style="mix-blend-mode:{blend_mode}">
 {chr(10).join(groups)}
+      </g>
+    </g>
   </g>
-{veil_rect}
-  <g class="paper-rise">
-    <rect width="{vw}" height="{vh + 256}" fill="url(#paper-tooth)" opacity="{float(paper_op) * 0.45:.2f}" style="mix-blend-mode:{paper_blend}"/>
-  </g>
+  <rect width="{vw}" height="{vh}" fill="url(#center-calm)"/>
+  <rect width="{vw}" height="{vh}" fill="url(#paper-tooth)" opacity="{float(paper_op) * 0.42:.2f}" style="mix-blend-mode:{paper_blend}"/>
 </svg>
 '''
 
+    # Target <= 480 KiB so tune_lavis.py always has >= 32 KiB headroom under the 512 KiB limit
     for q, aq, sf in [
-        (96, 98, 1.00),
-        (93, 96, 1.00),
-        (90, 94, 1.00),
-        (93, 95, 0.88),
-        (90, 94, 0.88),
-        (90, 94, 0.78),
-        (89, 92, 0.70),
-        (87, 90, 0.62),
+        (95, 97, 1.00),
+        (92, 95, 1.00),
+        (90, 93, 1.00),
+        (92, 95, 0.90),
+        (90, 93, 0.85),
+        (89, 92, 0.78),
+        (88, 91, 0.70),
+        (86, 89, 0.62),
     ]:
         svg = assemble(q, aq, sf)
         raw_len = len(svg.encode("utf-8"))
-        if raw_len <= 505 * 1024:
+        if raw_len <= 480 * 1024:
             with open(out_path, "w", encoding="utf-8") as f:
                 f.write(svg)
             print(f"  [svg] {os.path.basename(out_path):30s} q={q}/aq={aq} sf={sf} ({raw_len/1024:5.1f} KiB) in {time.time()-t0:.2f}s")
@@ -1012,10 +1013,12 @@ def build_rising_svg(cfg, surface, out_path, speed=2.0, is_dark=False):
     raise RuntimeError(f"{out_path} exceeded 512 KiB")
 
 
-
 def write_theme_json(col, mode_key):
     cfg = col[mode_key]
     p = cfg["asset_prefix"]
+    shared_src = f"assets/lavis-{p}.svg"
+    # Shared SVG between Home and Chat -> seamless visual continuity on Home <-> Chat switch + 50% smaller plugin!
+    chat_op = 0.56 if mode_key == "dark" else 0.62
     data = {
         "id": cfg["id"],
         "label": col["label"],
@@ -1023,8 +1026,8 @@ def write_theme_json(col, mode_key):
         "seeds": cfg["seeds"],
         "syntax": cfg["syntax"],
         "wallpapers": {
-            "home": {"src": f"assets/home-{p}.svg", "rendering": "auto", "opacity": 1},
-            "chat": {"src": f"assets/chat-{p}.svg", "rendering": "auto", "opacity": 1},
+            "home": {"src": shared_src, "rendering": "auto", "opacity": 1},
+            "chat": {"src": shared_src, "rendering": "auto", "opacity": chat_op},
         },
     }
     out = os.path.join(THEMES_DIR, f"{cfg['id']}.json")
@@ -1033,11 +1036,10 @@ def write_theme_json(col, mode_key):
         f.write("\n")
 
 
-
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--speed", type=float, default=2.0, help="Animation speed multiplier (default: 2.0)")
-    p.add_argument("--force", action="store_true", help="Regenerate existing SVGs/PNGs")
+    p.add_argument("--force", action="store_true", help="Regenerate existing SVGs")
     p.add_argument("--check-only", action="store_true", help="Only verify WCAG contrasts")
     p.add_argument("--collections", nargs="*", help="Filter specific collection slugs")
     args = p.parse_args()
@@ -1052,7 +1054,7 @@ def main():
 
     target_cols = COLLECTIONS if not args.collections else [c for c in COLLECTIONS if c["slug"] in args.collections]
 
-    print("2. Writing theme JSONs & building rising HD watercolor SVGs (1 CPU core)...")
+    print("2. Writing theme JSONs & building unified XY-tileable responsive watercolor SVGs (1 CPU core)...")
     for col in target_cols:
         for mode_key in ("dark", "light"):
             is_dark = mode_key == "dark"
@@ -1060,12 +1062,11 @@ def main():
             prefix = cfg["asset_prefix"]
             write_theme_json(col, mode_key)
 
-            for surf in ("home", "chat"):
-                out_svg = os.path.join(ASSETS_DIR, f"{surf}-{prefix}.svg")
-                if args.force or not os.path.exists(out_svg):
-                    build_rising_svg(cfg, surf, out_svg, speed=args.speed, is_dark=is_dark)
-                else:
-                    print(f"  [svg] {os.path.basename(out_svg):30s} (kept existing)")
+            out_svg = os.path.join(ASSETS_DIR, f"lavis-{prefix}.svg")
+            if args.force or not os.path.exists(out_svg):
+                build_unified_svg(cfg, out_svg, speed=args.speed, is_dark=is_dark)
+            else:
+                print(f"  [svg] {os.path.basename(out_svg):30s} (kept existing)")
 
 
 

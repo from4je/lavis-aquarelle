@@ -44,14 +44,14 @@
   },
   "wallpapers": {
     "home": {
-      "src": "assets/home-cyanotype-jour.svg",
+      "src": "assets/lavis-cyanotype-jour.svg",
       "rendering": "auto",
       "opacity": 1
     },
     "chat": {
-      "src": "assets/chat-cyanotype-jour.svg",
+      "src": "assets/lavis-cyanotype-jour.svg",
       "rendering": "auto",
-      "opacity": 1
+      "opacity": 0.62
     }
   }
 }

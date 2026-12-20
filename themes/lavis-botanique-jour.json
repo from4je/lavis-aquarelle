@@ -44,14 +44,14 @@
   },
   "wallpapers": {
     "home": {
-      "src": "assets/home-botanique-jour.svg",
+      "src": "assets/lavis-botanique-jour.svg",
       "rendering": "auto",
       "opacity": 1
     },
     "chat": {
-      "src": "assets/chat-botanique-jour.svg",
+      "src": "assets/lavis-botanique-jour.svg",
       "rendering": "auto",
-      "opacity": 1
+      "opacity": 0.62
     }
   }
 }

@@ -44,14 +44,14 @@
   },
   "wallpapers": {
     "home": {
-      "src": "assets/home-nuit.svg",
+      "src": "assets/lavis-nuit.svg",
       "rendering": "auto",
       "opacity": 1
     },
     "chat": {
-      "src": "assets/chat-nuit.svg",
+      "src": "assets/lavis-nuit.svg",
       "rendering": "auto",
-      "opacity": 1
+      "opacity": 0.56
     }
   }
 }

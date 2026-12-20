@@ -44,14 +44,14 @@
   },
   "wallpapers": {
     "home": {
-      "src": "assets/home-sakura-nuit.svg",
+      "src": "assets/lavis-sakura-nuit.svg",
       "rendering": "auto",
       "opacity": 1
     },
     "chat": {
-      "src": "assets/chat-sakura-nuit.svg",
+      "src": "assets/lavis-sakura-nuit.svg",
       "rendering": "auto",
-      "opacity": 1
+      "opacity": 0.56
     }
   }
 }

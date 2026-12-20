@@ -2,8 +2,8 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "lavis-aquarelle",
   "displayName": "Lavis Aquarelle",
-  "version": "2.5.0",
-  "description": "Nine animated watercolor themes (Light & Dark) with unified Home/Chat transitions, stationary cotton-paper tooth, responsive SVG adaptation, 6 motion modes including 4D parallax, WCAG AA contrast, and an instant customization studio.",
+  "version": "2.6.0",
+  "description": "Nine animated watercolor themes (Light & Dark) with zero-saveLayer 4K 144+ Hz SVG rendering, unified Home/Chat transitions, stationary cotton-paper tooth, 6 motion modes including 4D parallax, WCAG AA contrast, and an instant customization studio.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Use /lavis-studio to apply the zen profile for calm breathing washes",

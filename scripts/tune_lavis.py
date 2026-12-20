@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Lavis Aquarelle v2.3.0 — Zero-Dependency Instant Theme Tuner (Python stdlib only)
+Lavis Aquarelle v2.6.0 — Zero-Dependency Instant Theme Tuner (Python stdlib only)
 
 Instantly tunes speed, flow direction (rise, fall, diagonal, parallax-4d, breathe, still),
 ambient chromatic breathing (chroma), wash intensity, paper grain (smooth/fine/rough),
@@ -48,6 +48,7 @@ PREFIX_TO_THEME_ID = {
 }
 
 PAPER_MULT = {"smooth": 0.25, "fine": 1.00, "rough": 1.45}
+PAPER_OP_V26 = {"smooth": 0.00, "fine": 0.69, "rough": 1.00}
 INTENSITY_PRESETS = {
     "subtle": (0.60, 0.95),
     "balanced": (1.00, 1.00),
@@ -125,36 +126,51 @@ def parse_current_state(txt, is_dark, prefix):
             state["chroma"] = meta_m.group(3)
 
     g_m = re.search(
-        r'<g(?: class="wash-stage")? style="mix-blend-mode:(?:screen|multiply)(?:;filter:([^"]+))?"(?: opacity="([0-9.]+)")?>',
+        r'<g class="wash-stage"(?: style="([^"]*)")?(?: opacity="([0-9.]+)")?>',
+        txt,
+    ) or re.search(
+        r'<g style="(mix-blend-mode:(?:screen|multiply)[^"]*)"(?: opacity="([0-9.]+)")?>',
         txt,
     )
     if g_m:
-        filt = g_m.group(1) or ""
+        style_s = g_m.group(1) or ""
         op_s = g_m.group(2)
         if op_s is not None:
             state["opacity"] = float(op_s)
-        hm = re.search(r"hue-rotate\(([+-]?[0-9.]+)deg\)", filt)
+        hm = re.search(r"hue-rotate\(([+-]?[0-9.]+)deg\)", style_s)
         if hm:
             state["hue"] = float(hm.group(1))
-        sm = re.search(r"saturate\(([0-9.]+)\)", filt)
+        sm = re.search(r"saturate\(([0-9.]+)\)", style_s)
         if sm:
             state["saturate"] = float(sm.group(1))
 
-    paper_blend = "soft-light" if is_dark else "multiply"
-    pm = re.search(
-        r'<rect width="\d+" height="\d+" fill="url\(#paper-tooth\)" opacity="([0-9.]+)" style="mix-blend-mode:'
-        + paper_blend + r'"/>',
+    pm_v26 = re.search(
+        r'<rect class="paper-grain" width="\d+" height="\d+" fill="url\(#paper-tooth\)" opacity="([0-9.]+)"/>',
         txt,
     )
-    if pm:
-        base_default = 0.22 if is_dark else 0.64
-        ratio = float(pm.group(1)) / max(base_default, 1e-4)
-        state["paper"] = min(PAPER_MULT, key=lambda k: abs(PAPER_MULT[k] - ratio))
+    if pm_v26:
+        op_val = float(pm_v26.group(1))
+        state["paper"] = min(PAPER_OP_V26, key=lambda k: abs(PAPER_OP_V26[k] - op_val))
+    else:
+        paper_blend = "soft-light" if is_dark else "multiply"
+        pm = re.search(
+            r'<rect width="\d+" height="\d+" fill="url\(#paper-tooth\)" opacity="([0-9.]+)" style="mix-blend-mode:'
+            + paper_blend + r'"/>',
+            txt,
+        )
+        if pm:
+            base_default = 0.22 if is_dark else 0.64
+            ratio = float(pm.group(1)) / max(base_default, 1e-4)
+            state["paper"] = min(PAPER_MULT, key=lambda k: abs(PAPER_MULT[k] - ratio))
 
-    cf_m = re.search(r'id="center-fade-grad".*?<stop offset="50%" stop-color="#([0-9a-fA-F]{2})', txt, re.S)
-    if cf_m:
-        center_luma = int(cf_m.group(1), 16) / 255.0
-        state["center_fade"] = round(1.0 - center_luma, 2)
+    cv_m = re.search(r'id="center-veil-grad".*?<stop offset="50%" stop-color="[^"]+" stop-opacity="([0-9.]+)"/>', txt, re.S)
+    if cv_m:
+        state["center_fade"] = round(float(cv_m.group(1)), 2)
+    else:
+        cf_m = re.search(r'id="center-fade-grad".*?<stop offset="50%" stop-color="#([0-9a-fA-F]{2})', txt, re.S)
+        if cf_m:
+            center_luma = int(cf_m.group(1), 16) / 255.0
+            state["center_fade"] = round(1.0 - center_luma, 2)
 
     tj = theme_json_for_prefix(prefix)
     if tj:
@@ -275,6 +291,47 @@ def build_style_block(speed, motion, chroma, tile_w=1920, tile_h=1024):
   </style>"""
 
 
+def build_center_veil_grad(bg_mid, fade):
+    """Build zero-saveLayer horizontal paper-colored veil gradient (fade=0 -> full washes, 0.88 -> whisper, 1 -> bare center)."""
+    f = max(0.0, min(1.0, fade))
+    o16 = f"{0.06 * f:.3f}"
+    o30 = f"{0.59 * f:.3f}"
+    o42 = f"{0.94 * f:.3f}"
+    o50 = f"{1.00 * f:.3f}"
+    return f'''    <linearGradient id="center-veil-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="{bg_mid}" stop-opacity="0"/>
+      <stop offset="16%" stop-color="{bg_mid}" stop-opacity="{o16}"/>
+      <stop offset="30%" stop-color="{bg_mid}" stop-opacity="{o30}"/>
+      <stop offset="42%" stop-color="{bg_mid}" stop-opacity="{o42}"/>
+      <stop offset="50%" stop-color="{bg_mid}" stop-opacity="{o50}"/>
+      <stop offset="58%" stop-color="{bg_mid}" stop-opacity="{o42}"/>
+      <stop offset="70%" stop-color="{bg_mid}" stop-opacity="{o30}"/>
+      <stop offset="84%" stop-color="{bg_mid}" stop-opacity="{o16}"/>
+      <stop offset="100%" stop-color="{bg_mid}" stop-opacity="0"/>
+    </linearGradient>'''
+
+
+def layer_use_nodes(motion, lid, tile_w=1920, tile_h=1080):
+    """Exact minimal <use> tiling per layer (2 draws in rise/fall/breathe/still, 4 in diagonal/parallax-4d, zero <pattern>)."""
+    if motion == "diagonal" or (motion == "parallax-4d" and lid == 1):
+        coords = [(-tile_w, 0), (0, 0), (-tile_w, tile_h), (0, tile_h)]
+    elif motion == "parallax-4d" and lid == 2:
+        coords = [(0, 0), (tile_w, 0), (0, tile_h), (tile_w, tile_h)]
+    elif motion == "parallax-4d" and lid == 3:
+        coords = [(-tile_w, -tile_h), (0, -tile_h), (-tile_w, 0), (0, 0)]
+    elif motion == "parallax-4d" and lid == 4:
+        coords = [(0, -tile_h), (tile_w, -tile_h), (0, 0), (tile_w, 0)]
+    else:
+        coords = [(0, 0), (0, tile_h)]
+
+    parts = []
+    for x, y in coords:
+        xa = f' x="{x}"' if x != 0 else ""
+        ya = f' y="{y}"' if y != 0 else ""
+        parts.append(f'<use href="#w{lid}"{xa}{ya}/>')
+    return "".join(parts)
+
+
 def build_center_fade_grad(fade):
     """Build smooth horizontal alpha mask gradient (fade=0 -> full washes, fade=0.88 -> delicate center whisper, fade=1 -> clear center)."""
     f = max(0.0, min(1.0, fade))
@@ -323,9 +380,14 @@ def tune_theme(prefix, path, is_dark, speed, motion, chroma, intensity, opacity_
         txt = f.read()
     cur = parse_current_state(txt, is_dark, prefix)
 
-    # Detect pattern tile dimensions from SVG (supports 1920x1024 seamlessly)
-    pm = re.search(r'<pattern id="pat-1"[^>]*width="(\d+)" height="(\d+)"', txt)
-    tile_w, tile_h = (int(pm.group(1)), int(pm.group(2))) if pm else (1920, 1024)
+    # Detect SVG engine version & tile dimensions (v2.6.0 direct <image id="w1"> vs legacy <pattern id="pat-1">)
+    is_v26 = '<image id="w1"' in txt
+    if is_v26:
+        wm = re.search(r'<image id="w1"[^>]*height="(\d+)"', txt)
+        tile_w, tile_h = 1920, (int(wm.group(1)) if wm else 1080)
+    else:
+        pm = re.search(r'<pattern id="pat-1"[^>]*width="(\d+)" height="(\d+)"', txt)
+        tile_w, tile_h = (int(pm.group(1)), int(pm.group(2))) if pm else (1920, 1024)
 
     if speed is not None or motion is not None or chroma is not None:
         eff_speed = cur["speed"] if speed is None else speed
@@ -335,18 +397,38 @@ def tune_theme(prefix, path, is_dark, speed, motion, chroma, intensity, opacity_
         txt, n = re.subn(r"  <style>.*?</style>", lambda _m: new_style, txt, count=1, flags=re.S)
         if n != 1:
             raise RuntimeError(f"Could not find <style> block in {path}")
-        # Keep each layer's <rect> tightly sized to its active motion bounds
-        for lid in (1, 2, 3, 4):
-            rx, ry, rw, rh = layer_rect_bounds(eff_motion, lid, 1920, 1080, tile_w, tile_h)
-            txt = re.sub(
-                rf'<rect x="-?\d+" y="-?\d+" width="\d+" height="\d+" fill="url\(#pat-{lid}\)"/>',
-                f'<rect x="{rx}" y="{ry}" width="{rw}" height="{rh}" fill="url(#pat-{lid})"/>',
-                txt,
-                count=1,
-            )
+
+        if is_v26:
+            # Overscan (-40, 2000) covers +-38px sway in rise/fall/breathe; exact (0, 1920) tiles seamlessly in diagonal/parallax-4d/still
+            use_overscan = eff_motion in ("rise", "fall", "breathe")
+            img_x, img_w = (-40, 2000) if use_overscan else (0, tile_w)
+            for lid in (1, 2, 3, 4):
+                txt = re.sub(
+                    rf'(<image id="w{lid}" href="[^"]+") x="-?\d+" y="0" width="\d+" height="{tile_h}"',
+                    rf'\1 x="{img_x}" y="0" width="{img_w}" height="{tile_h}"',
+                    txt,
+                    count=1,
+                )
+                uses = layer_use_nodes(eff_motion, lid, tile_w=tile_w, tile_h=tile_h)
+                txt = re.sub(
+                    rf'<g class="r{lid}">.*?</g>',
+                    f'<g class="r{lid}">{uses}</g>',
+                    txt,
+                    count=1,
+                    flags=re.S,
+                )
+        else:
+            # Legacy v2.5.0 <pattern> bounds
+            for lid in (1, 2, 3, 4):
+                rx, ry, rw, rh = layer_rect_bounds(eff_motion, lid, 1920, 1080, tile_w, tile_h)
+                txt = re.sub(
+                    rf'<rect x="-?\d+" y="-?\d+" width="\d+" height="\d+" fill="url\(#pat-{lid}\)"/>',
+                    f'<rect x="{rx}" y="{ry}" width="{rw}" height="{rh}" fill="url(#pat-{lid})"/>',
+                    txt,
+                    count=1,
+                )
 
     if intensity is not None or opacity_override is not None or hue is not None or saturate is not None:
-        blend = "screen" if is_dark else "multiply"
         if intensity is not None:
             op_preset, sat_preset = INTENSITY_PRESETS[intensity]
             eff_op = op_preset if opacity_override is None else opacity_override
@@ -363,39 +445,65 @@ def tune_theme(prefix, path, is_dark, speed, motion, chroma, intensity, opacity_
         if abs(eff_sat - 1.0) > 0.01:
             filters.append(f"saturate({eff_sat:.2f})")
 
-        style_val = f"mix-blend-mode:{blend}"
-        if filters:
-            style_val += f";filter:{' '.join(filters)}"
         op_attr = f' opacity="{eff_op:.2f}"' if eff_op < 0.999 else ""
-        replacement = f'<g class="wash-stage" style="{style_val}"{op_attr}>'
+        if is_v26:
+            # Zero-saveLayer source-over: only emit style="filter:..." when hue/saturate are actually non-default!
+            style_attr = f' style="filter:{" ".join(filters)}"' if filters else ""
+            replacement = f'<g class="wash-stage"{style_attr}{op_attr}>'
+            pattern = r'<g class="wash-stage"(?: style="[^"]*")?(?: opacity="[0-9.]+")?>'
+        else:
+            blend = "screen" if is_dark else "multiply"
+            style_val = f"mix-blend-mode:{blend}"
+            if filters:
+                style_val += f";filter:{' '.join(filters)}"
+            replacement = f'<g class="wash-stage" style="{style_val}"{op_attr}>'
+            pattern = r'<g(?: class="wash-stage")? style="mix-blend-mode:(?:screen|multiply)[^"]*"(?: opacity="[0-9.]+")?>'
 
-        pattern = r'<g(?: class="wash-stage")? style="mix-blend-mode:(?:screen|multiply)[^"]*"(?: opacity="[0-9.]+")?>'
         txt, n = re.subn(pattern, lambda _m: replacement, txt, count=1)
         if n != 1:
-            raise RuntimeError(f"Could not locate wash blend group in {path}")
+            raise RuntimeError(f"Could not locate wash-stage group in {path}")
 
     if center_fade is not None:
-        new_grad = build_center_fade_grad(center_fade)
-        txt, n = re.subn(r'    <linearGradient id="center-fade-grad".*?</linearGradient>', lambda _m: new_grad, txt, count=1, flags=re.S)
-        if n != 1:
-            raise RuntimeError(f"Could not locate center-fade-grad in {path}")
+        if 'id="center-veil-grad"' in txt:
+            bm = re.search(r'id="center-veil-grad".*?<stop offset="50%" stop-color="(#[0-9A-Fa-f]{6})"', txt, re.S)
+            bg_mid = bm.group(1) if bm else ("#0B111E" if is_dark else "#FBF6EE")
+            new_grad = build_center_veil_grad(bg_mid, center_fade)
+            txt, n = re.subn(r'    <linearGradient id="center-veil-grad".*?</linearGradient>', lambda _m: new_grad, txt, count=1, flags=re.S)
+            if n != 1:
+                raise RuntimeError(f"Could not locate center-veil-grad in {path}")
+        else:
+            new_grad = build_center_fade_grad(center_fade)
+            txt, n = re.subn(r'    <linearGradient id="center-fade-grad".*?</linearGradient>', lambda _m: new_grad, txt, count=1, flags=re.S)
+            if n != 1:
+                raise RuntimeError(f"Could not locate center-fade-grad in {path}")
 
     if paper is not None:
-        base_default = 0.22 if is_dark else 0.64
-        op_base = min(0.96, max(0.02, base_default * PAPER_MULT[paper]))
-        op_top = min(0.80, max(0.01, op_base * 0.42))
-        paper_blend = "soft-light" if is_dark else "multiply"
-        matches = list(re.finditer(
-            r'(<rect width="\d+" height="\d+" fill="url\(#paper-tooth\)" opacity=")([0-9.]+)(" style="mix-blend-mode:' + paper_blend + r'"/>)',
-            txt,
-        ))
-        if len(matches) >= 2:
-            m2, m1 = matches[1], matches[0]
-            txt = txt[:m2.start(2)] + f"{op_top:.2f}" + txt[m2.end(2):]
-            txt = txt[:m1.start(2)] + f"{op_base:.2f}" + txt[m1.end(2):]
-        elif len(matches) == 1:
-            m1 = matches[0]
-            txt = txt[:m1.start(2)] + f"{op_base:.2f}" + txt[m1.end(2):]
+        if 'class="paper-grain"' in txt:
+            op_val = PAPER_OP_V26[paper]
+            txt, n = re.subn(
+                r'(<rect class="paper-grain" width="\d+" height="\d+" fill="url\(#paper-tooth\)" opacity=")([0-9.]+)("/>)',
+                rf"\g<1>{op_val:.2f}\g<3>",
+                txt,
+                count=1,
+            )
+            if n != 1:
+                raise RuntimeError(f"Could not locate paper-grain rect in {path}")
+        else:
+            base_default = 0.22 if is_dark else 0.64
+            op_base = min(0.96, max(0.02, base_default * PAPER_MULT[paper]))
+            op_top = min(0.80, max(0.01, op_base * 0.42))
+            paper_blend = "soft-light" if is_dark else "multiply"
+            matches = list(re.finditer(
+                r'(<rect width="\d+" height="\d+" fill="url\(#paper-tooth\)" opacity=")([0-9.]+)(" style="mix-blend-mode:' + paper_blend + r'"/>)',
+                txt,
+            ))
+            if len(matches) >= 2:
+                m2, m1 = matches[1], matches[0]
+                txt = txt[:m2.start(2)] + f"{op_top:.2f}" + txt[m2.end(2):]
+                txt = txt[:m1.start(2)] + f"{op_base:.2f}" + txt[m1.end(2):]
+            elif len(matches) == 1:
+                m1 = matches[0]
+                txt = txt[:m1.start(2)] + f"{op_base:.2f}" + txt[m1.end(2):]
 
     raw = txt.encode("utf-8")
     if len(raw) > 512 * 1024:
@@ -423,7 +531,7 @@ def tune_theme(prefix, path, is_dark, speed, motion, chroma, intensity, opacity_
 
 
 def main():
-    p = argparse.ArgumentParser(description="Instant zero-dependency tuner for Lavis Aquarelle v2.3.0 themes.")
+    p = argparse.ArgumentParser(description="Instant zero-dependency tuner for Lavis Aquarelle v2.6.0 themes.")
     p.add_argument("--theme", nargs="*", default=["all"], help="Collection slug(s) or 'all'")
     p.add_argument("--mode", choices=["dark", "light", "both"], default="both")
     p.add_argument("--profile", choices=sorted(PROFILES.keys()), default=None, help="Apply a curated preset profile")
@@ -440,7 +548,7 @@ def main():
     p.add_argument("--center-fade", type=float, default=None, help="Progressive center transparency (0.0=uniform, 0.88=default whisper, 1.0=clear center)")
     p.add_argument("--save-preset", metavar="FILE", help="Save current theme settings to a portable JSON preset file")
     p.add_argument("--load-preset", metavar="FILE", help="Apply settings from a saved JSON preset file")
-    p.add_argument("--reset", action="store_true", help="Restore default v2.3.0 settings")
+    p.add_argument("--reset", action="store_true", help="Restore default v2.6.0 settings")
     p.add_argument("--status", action="store_true", help="Inspect current tuning state of matching themes")
     p.add_argument("--list", action="store_true", help="List available unified theme assets")
     args = p.parse_args()
@@ -466,19 +574,6 @@ def main():
                 f"paper={st['paper']:6s} cfade={st['center_fade']:.2f} home={st['home_opacity']:.2f} chat={st['chat_opacity']:.2f} "
                 f"({os.path.getsize(fp)/1024:5.1f} KiB)"
             )
-        return
-
-    if args.save_preset:
-        snapshot = {}
-        for pref, fp, dk in targets:
-            with open(fp, encoding="utf-8") as f:
-                snapshot[pref] = parse_current_state(f.read(), dk, pref)
-        out_p = os.path.expanduser(args.save_preset)
-        os.makedirs(os.path.dirname(os.path.abspath(out_p)), exist_ok=True)
-        with open(out_p, "w", encoding="utf-8") as f:
-            json.dump({"version": "2.4.0", "themes": snapshot}, f, indent=2)
-            f.write("\n")
-        print(f"Saved preset for {len(snapshot)} theme(s) -> {out_p}")
         return
 
     if args.load_preset:
@@ -517,29 +612,42 @@ def main():
             default_chat_op = 0.86 if dk else 0.90
             sz = tune_theme(pref, fp, dk, speed, motion, chroma, intensity, opacity, paper, hue, saturate, center_fade, home_op, default_chat_op)
             print(f"  reset {os.path.basename(fp):27s} ({sz/1024:5.1f} KiB)")
-        return
+    else:
+        if args.profile:
+            prof = PROFILES[args.profile]
+            speed = prof["speed"] if speed is None else speed
+            motion = prof["motion"] if motion is None else motion
+            chroma = prof["chroma"] if chroma is None else chroma
+            intensity = prof["intensity"] if intensity is None else intensity
+            paper = prof["paper"] if paper is None else paper
+            center_fade = prof["center_fade"] if center_fade is None else center_fade
+            home_op = prof["home_opacity"] if home_op is None else home_op
+            chat_op = prof["chat_opacity"] if chat_op is None else chat_op
 
-    if args.profile:
-        prof = PROFILES[args.profile]
-        speed = prof["speed"] if speed is None else speed
-        motion = prof["motion"] if motion is None else motion
-        chroma = prof["chroma"] if chroma is None else chroma
-        intensity = prof["intensity"] if intensity is None else intensity
-        paper = prof["paper"] if paper is None else paper
-        center_fade = prof["center_fade"] if center_fade is None else center_fade
-        home_op = prof["home_opacity"] if home_op is None else home_op
-        chat_op = prof["chat_opacity"] if chat_op is None else chat_op
+        has_edits = any(v is not None for v in (speed, motion, chroma, intensity, opacity, paper, hue, saturate, center_fade, home_op, chat_op))
+        if not has_edits and not args.save_preset:
+            p.print_help()
+            return
 
-    if all(v is None for v in (speed, motion, chroma, intensity, opacity, paper, hue, saturate, center_fade, home_op, chat_op)):
-        p.print_help()
-        return
+        if has_edits:
+            for pref, fp, dk in targets:
+                eff_chat_op = chat_op
+                if args.profile == "default" and eff_chat_op is None:
+                    eff_chat_op = 0.86 if dk else 0.90
+                sz = tune_theme(pref, fp, dk, speed, motion, chroma, intensity, opacity, paper, hue, saturate, center_fade, home_op, eff_chat_op)
+                print(f"  tuned {os.path.basename(fp):27s} ({sz/1024:5.1f} KiB)")
 
-    for pref, fp, dk in targets:
-        eff_chat_op = chat_op
-        if args.profile == "default" and eff_chat_op is None:
-            eff_chat_op = 0.86 if dk else 0.90
-        sz = tune_theme(pref, fp, dk, speed, motion, chroma, intensity, opacity, paper, hue, saturate, center_fade, home_op, eff_chat_op)
-        print(f"  tuned {os.path.basename(fp):27s} ({sz/1024:5.1f} KiB)")
+    if args.save_preset:
+        snapshot = {}
+        for pref, fp, dk in targets:
+            with open(fp, encoding="utf-8") as f:
+                snapshot[pref] = parse_current_state(f.read(), dk, pref)
+        out_p = os.path.expanduser(args.save_preset)
+        os.makedirs(os.path.dirname(os.path.abspath(out_p)), exist_ok=True)
+        with open(out_p, "w", encoding="utf-8") as f:
+            json.dump({"version": "2.6.0", "themes": snapshot}, f, indent=2)
+            f.write("\n")
+        print(f"Saved preset for {len(snapshot)} theme(s) -> {out_p}")
 
 
 if __name__ == "__main__":

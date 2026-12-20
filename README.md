@@ -2,7 +2,7 @@
 
 A collection of **9 paired Light & Dark abstract animated watercolor themes** (18 themes total) plus an interactive **`/lavis-studio`** customization skill for Antigravity.
 
-Each theme pairs seamless XY-tileable organic watercolor washes over **stationary cold-press cotton-paper texture** with subtle chromatic breathing, **unified Home & Chat transitions**, responsive narrow-pane softening, and 60 FPS GPU animation.
+Each theme pairs seamless XY-tileable organic watercolor washes over **stationary cold-press cotton-paper texture** with **unified Home & Chat transitions**, responsive narrow-pane softening, and resolution-independent GPU animation at your monitor's full refresh rate (**60–240+ Hz**, **1080p / 1440p / 4K / ultrawide**).
 
 ## In Action in Antigravity
 
@@ -57,14 +57,14 @@ python3 scripts/tune_lavis.py --reset
 ## Features
 
 - **Smooth Home ↔ Chat continuity** — Home and Chat share the exact same unified SVG asset with gentler Chat surface opacity, eliminating jarring artwork jumps and halving plugin size.
-- **Stationary cotton paper + XY-tileable 60 FPS GPU washes** — washes glide seamlessly in any direction across stationary cold-press paper fibers with zero seams.
+- **Stationary cotton paper + HiDPI/4K-ready GPU washes** — high-resolution XY-tileable washes glide seamlessly in any direction at your display's native refresh rate (`60–240+ Hz`) across any resolution (`1080p`, `1440p`, `4K`, `5K`, ultrawide) with zero seams.
 - **Responsive & accessible by design** — embedded SVG `@media` rules automatically soften washes on narrow/portrait chat panes (`max-width: 960px`), lower opacity for `prefers-contrast: more`, and pause motion for `prefers-reduced-motion: reduce`.
 - **WCAG AA verified** — all 18 themes meet contrast targets across UI tokens and Prism syntax highlighting.
 - **Self-contained** — 18 local SVG assets (`<= 480 KiB` each), zero external requests, zero runtime scripts, and stdlib-only instant tuning.
 
 ## Companion GNOME Desktop Edition
 
-Want matching live GPU GLSL wallpapers and airy static 1080p desktop backgrounds for Ubuntu / GNOME 48–50? Check out **[from4je/lavis-aquarelle-gnome](https://github.com/from4je/lavis-aquarelle-gnome)**.
+Want matching live GPU GLSL wallpapers (any resolution, 15–240 fps) and airy native-resolution static desktop backgrounds for Ubuntu / GNOME 48–50? Check out **[from4je/lavis-aquarelle-gnome](https://github.com/from4je/lavis-aquarelle-gnome)**.
 
 ## Installation
 

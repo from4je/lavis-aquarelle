@@ -3,11 +3,12 @@
 Lavis Aquarelle — Procedural Antigravity Theme Generator (single-core)
 
 Generates 9 paired Dark/Light Antigravity themes (18 JSON files under themes/)
-with WCAG AA verified contrast and seamlessly rising 60 FPS GPU-composited HD
-watercolor SVG wallpapers (<= 512 KiB each, supporting prefers-reduced-motion).
+with WCAG AA verified contrast and seamlessly rising native-refresh-rate (60–240+ Hz)
+GPU-composited watercolor SVG wallpapers scaling cleanly to 1080p, 1440p, 4K & ultrawide
+(<= 512 KiB each, supporting prefers-reduced-motion).
 
 Usage:
-  python3 scripts/build_lavis_plugin.py [--speed 2.0] [--force] [--check-only]
+  python3 scripts/build_lavis_plugin.py [--speed 0.67] [--force] [--check-only]
 """
 
 import argparse
@@ -854,8 +855,8 @@ def render_tileable_xy_wash(
     return Image.fromarray(rgba, mode="RGBA")
 
 
-def build_unified_svg(cfg, out_path, speed=0.67, is_dark=False):
-    """Build one unified XY-tileable, stationary-paper, responsive, chroma-breathing SVG (<= 485 KiB) shared by Home & Chat."""
+def build_unified_svg(cfg, out_path, speed=0.67, is_dark=False, sw=960, sh=560):
+    """Build one lean, resolution-independent XY-tileable responsive SVG (~330 KiB, <= 480 KiB) shared by Home & Chat."""
     t0 = time.time()
     vw, vh = 1920, 1080
     tile_w, tile_h = 1920, 1024
@@ -866,7 +867,6 @@ def build_unified_svg(cfg, out_path, speed=0.67, is_dark=False):
     paper_blend = "soft-light" if is_dark else "multiply"
     paper_op = "0.22" if is_dark else "0.64"
 
-    sw, sh = 960, 560
     seed_base = cfg["seed_base"]
 
     # Full-1920px XY-tileable sculpted lobes (zero visible horizontal repetition!) framing left/right flanks cleanly
@@ -989,14 +989,14 @@ def build_unified_svg(cfg, out_path, speed=0.67, is_dark=False):
 
     # Target <= 480 KiB so tune_lavis.py always has >= 32 KiB headroom under the 512 KiB limit
     for q, aq, sf in [
-        (95, 97, 1.00),
         (92, 95, 1.00),
         (90, 93, 1.00),
-        (92, 95, 0.90),
-        (90, 93, 0.85),
-        (89, 92, 0.78),
-        (88, 91, 0.70),
-        (86, 89, 0.62),
+        (88, 91, 1.00),
+        (90, 93, 0.90),
+        (88, 91, 0.85),
+        (88, 91, 0.78),
+        (86, 89, 0.70),
+        (85, 88, 0.62),
     ]:
         svg = assemble(q, aq, sf)
         raw_len = len(svg.encode("utf-8"))
@@ -1037,6 +1037,8 @@ def main():
     p.add_argument("--force", action="store_true", help="Regenerate existing SVGs")
     p.add_argument("--check-only", action="store_true", help="Only verify WCAG contrasts")
     p.add_argument("--collections", nargs="*", help="Filter specific collection slugs")
+    p.add_argument("--sprite-width", type=int, default=960, help="Internal wash sprite width (default: 960)")
+    p.add_argument("--sprite-height", type=int, default=560, help="Internal wash sprite height (default: 560)")
     args = p.parse_args()
 
     print(f"1. Verifying WCAG AA contrast across all {len(COLLECTIONS) * 2} themes...")
@@ -1059,7 +1061,7 @@ def main():
 
             out_svg = os.path.join(ASSETS_DIR, f"lavis-{prefix}.svg")
             if args.force or not os.path.exists(out_svg):
-                build_unified_svg(cfg, out_svg, speed=args.speed, is_dark=is_dark)
+                build_unified_svg(cfg, out_svg, speed=args.speed, is_dark=is_dark, sw=args.sprite_width, sh=args.sprite_height)
             else:
                 print(f"  [svg] {os.path.basename(out_svg):30s} (kept existing)")
 

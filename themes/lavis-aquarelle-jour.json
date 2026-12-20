@@ -46,7 +46,7 @@
     "home": {
       "src": "assets/lavis-jour.svg",
       "rendering": "auto",
-      "opacity": 1.0
+      "opacity": 1
     },
     "chat": {
       "src": "assets/lavis-jour.svg",

@@ -38,7 +38,11 @@ Available options:
 - `--intensity <subtle|balanced|vivid>` or `--opacity <0.10..1.00>`
 - `--paper <smooth|fine|rough>`: satin smooth (`smooth`), cold-press fine (`fine`, default), pronounced deckle (`rough`)
 - `--hue <deg>` (`-180..180`) and `--saturate <float>` (e.g. `0.85`..`1.30`)
+- `--status`: inspect current cumulative settings on matching themes
 - `--reset`: restore defaults (`speed=2.0`, `motion=rise`, `intensity=balanced`, `paper=fine`, `hue=0`, `saturate=1.0`)
+
+Edits are cumulative: changing `--motion` preserves your existing `--speed`, and
+changing `--hue` preserves your existing `--intensity`/`--opacity`.
 
 Examples:
 

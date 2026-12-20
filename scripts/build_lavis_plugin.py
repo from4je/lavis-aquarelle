@@ -2,7 +2,7 @@
 """
 Lavis Aquarelle — Procedural Antigravity Theme Generator (single-core)
 
-Generates 5 paired Dark/Light Antigravity themes (10 JSON files under themes/)
+Generates 9 paired Dark/Light Antigravity themes (18 JSON files under themes/)
 with WCAG AA verified contrast and seamlessly rising 60 FPS GPU-composited HD
 watercolor SVG wallpapers (<= 512 KiB each, supporting prefers-reduced-motion).
 
@@ -49,7 +49,7 @@ def contrast_ratio(a, b):
 
 
 # ---------------------------------------------------------------------------
-# 5 Curated Theme Collections (10 themes: 5 Dark + 5 Light)
+# 9 Curated Theme Collections (18 themes: 9 Dark + 9 Light)
 # ---------------------------------------------------------------------------
 COLLECTIONS = [
     {

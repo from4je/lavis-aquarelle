@@ -51,7 +51,7 @@
     "chat": {
       "src": "assets/lavis-carnet-nuit.svg",
       "rendering": "auto",
-      "opacity": 0.56
+      "opacity": 0.86
     }
   }
 }

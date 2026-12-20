@@ -54,11 +54,11 @@ INTENSITY_PRESETS = {
     "vivid": (1.00, 1.22),
 }
 PROFILES = {
-    "default": {"speed": 2.0, "motion": "rise",        "chroma": "on",  "intensity": "balanced", "paper": "fine",   "home_opacity": 1.00, "chat_opacity": None},
-    "zen":     {"speed": 0.8, "motion": "breathe",     "chroma": "on",  "intensity": "subtle",   "paper": "fine",   "home_opacity": 0.92, "chat_opacity": 0.48},
-    "focus":   {"speed": 0.9, "motion": "rise",        "chroma": "off", "intensity": "subtle",   "paper": "smooth", "home_opacity": 0.88, "chat_opacity": 0.40},
-    "dynamic": {"speed": 2.4, "motion": "parallax-4d", "chroma": "on",  "intensity": "vivid",    "paper": "fine",   "home_opacity": 1.00, "chat_opacity": 0.68},
-    "gallery": {"speed": 1.0, "motion": "still",       "chroma": "off", "intensity": "balanced", "paper": "rough",  "home_opacity": 1.00, "chat_opacity": 0.55},
+    "default": {"speed": 2.0, "motion": "rise",        "chroma": "on",  "intensity": "balanced", "paper": "fine",   "center_fade": 0.88, "home_opacity": 1.00, "chat_opacity": None},
+    "zen":     {"speed": 0.8, "motion": "breathe",     "chroma": "on",  "intensity": "subtle",   "paper": "fine",   "center_fade": 0.92, "home_opacity": 0.95, "chat_opacity": 0.78},
+    "focus":   {"speed": 0.9, "motion": "rise",        "chroma": "off", "intensity": "subtle",   "paper": "smooth", "center_fade": 0.96, "home_opacity": 0.90, "chat_opacity": 0.72},
+    "dynamic": {"speed": 2.4, "motion": "parallax-4d", "chroma": "on",  "intensity": "vivid",    "paper": "fine",   "center_fade": 0.82, "home_opacity": 1.00, "chat_opacity": 0.92},
+    "gallery": {"speed": 1.0, "motion": "still",       "chroma": "off", "intensity": "balanced", "paper": "rough",  "center_fade": 0.75, "home_opacity": 1.00, "chat_opacity": 0.86},
 }
 
 
@@ -112,8 +112,9 @@ def parse_current_state(txt, is_dark, prefix):
         "hue": 0.0,
         "saturate": 1.0,
         "paper": "fine",
+        "center_fade": 0.88,
         "home_opacity": 1.0,
-        "chat_opacity": 0.56 if is_dark else 0.62,
+        "chat_opacity": 0.86 if is_dark else 0.90,
     }
 
     meta_m = re.search(r"/\*\s*lavis:\s*speed=([0-9.]+)\s+motion=([\w-]+)(?:\s+chroma=(\w+))?\s*\*/", txt)
@@ -124,7 +125,7 @@ def parse_current_state(txt, is_dark, prefix):
             state["chroma"] = meta_m.group(3)
 
     g_m = re.search(
-        r'<g style="mix-blend-mode:(?:screen|multiply)(?:;filter:([^"]+))?"(?: opacity="([0-9.]+)")?>',
+        r'<g(?: class="wash-stage")? style="mix-blend-mode:(?:screen|multiply)(?:;filter:([^"]+))?"(?: opacity="([0-9.]+)")?>',
         txt,
     )
     if g_m:
@@ -149,6 +150,11 @@ def parse_current_state(txt, is_dark, prefix):
         base_default = 0.22 if is_dark else 0.64
         ratio = float(pm.group(1)) / max(base_default, 1e-4)
         state["paper"] = min(PAPER_MULT, key=lambda k: abs(PAPER_MULT[k] - ratio))
+
+    cf_m = re.search(r'<stop offset="50%" stop-color="#([0-9a-fA-F]{2})', txt)
+    if cf_m:
+        center_luma = int(cf_m.group(1), 16) / 255.0
+        state["center_fade"] = round(1.0 - center_luma, 2)
 
     tj = theme_json_for_prefix(prefix)
     if tj:
@@ -268,7 +274,30 @@ def build_style_block(speed, motion, chroma, tile_w=1920, tile_h=1024):
   </style>"""
 
 
-def tune_theme(prefix, path, is_dark, speed, motion, chroma, intensity, opacity_override, paper, hue, saturate, home_op, chat_op):
+def build_center_fade_grad(fade):
+    """Build smooth horizontal alpha mask gradient (fade=0 -> full washes, fade=0.88 -> delicate center whisper, fade=1 -> clear center)."""
+    f = max(0.0, min(1.0, fade))
+    def hx(alpha):
+        v = int(round(max(0.0, min(1.0, alpha)) * 255))
+        return f"#{v:02x}{v:02x}{v:02x}"
+    c16 = hx(1.0 - 0.06 * f)
+    c30 = hx(1.0 - 0.59 * f)
+    c42 = hx(1.0 - 0.94 * f)
+    c50 = hx(1.0 - f)
+    return f'''    <linearGradient id="center-fade-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="16%" stop-color="{c16}"/>
+      <stop offset="30%" stop-color="{c30}"/>
+      <stop offset="42%" stop-color="{c42}"/>
+      <stop offset="50%" stop-color="{c50}"/>
+      <stop offset="58%" stop-color="{c42}"/>
+      <stop offset="70%" stop-color="{c30}"/>
+      <stop offset="84%" stop-color="{c16}"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>'''
+
+
+def tune_theme(prefix, path, is_dark, speed, motion, chroma, intensity, opacity_override, paper, hue, saturate, center_fade, home_op, chat_op):
     txt = open(path, encoding="utf-8").read()
     cur = parse_current_state(txt, is_dark, prefix)
 
@@ -307,12 +336,18 @@ def tune_theme(prefix, path, is_dark, speed, motion, chroma, intensity, opacity_
         if filters:
             style_val += f";filter:{' '.join(filters)}"
         op_attr = f' opacity="{eff_op:.2f}"' if eff_op < 0.999 else ""
-        replacement = f'<g style="{style_val}"{op_attr}>'
+        replacement = f'<g class="wash-stage" style="{style_val}"{op_attr}>'
 
-        pattern = r'<g style="mix-blend-mode:(?:screen|multiply)[^"]*"(?: opacity="[0-9.]+")?>'
+        pattern = r'<g(?: class="wash-stage")? style="mix-blend-mode:(?:screen|multiply)[^"]*"(?: opacity="[0-9.]+")?>'
         txt, n = re.subn(pattern, lambda _m: replacement, txt, count=1)
         if n != 1:
             raise RuntimeError(f"Could not locate wash blend group in {path}")
+
+    if center_fade is not None:
+        new_grad = build_center_fade_grad(center_fade)
+        txt, n = re.subn(r'    <linearGradient id="center-fade-grad".*?</linearGradient>', lambda _m: new_grad, txt, count=1, flags=re.S)
+        if n != 1:
+            raise RuntimeError(f"Could not locate center-fade-grad in {path}")
 
     if paper is not None:
         base_default = 0.22 if is_dark else 0.64
@@ -367,6 +402,7 @@ def main():
     p.add_argument("--paper", choices=["smooth", "fine", "rough"], default=None)
     p.add_argument("--hue", type=float, default=None, help="Hue rotation in degrees (-180..180)")
     p.add_argument("--saturate", type=float, default=None, help="Saturation multiplier (e.g. 0.85..1.25)")
+    p.add_argument("--center-fade", type=float, default=None, help="Progressive center transparency (0.0=uniform, 0.88=default whisper, 1.0=clear center)")
     p.add_argument("--save-preset", metavar="FILE", help="Save current theme settings to a portable JSON preset file")
     p.add_argument("--load-preset", metavar="FILE", help="Apply settings from a saved JSON preset file")
     p.add_argument("--reset", action="store_true", help="Restore default v2.3.0 settings")
@@ -391,7 +427,7 @@ def main():
                 f"  {os.path.basename(fp):26s} "
                 f"motion={st['motion']:11s} speed={st['speed']:4.2f}x chroma={st['chroma']:3s} "
                 f"op={st['opacity']:.2f} hue={st['hue']:+5.1f}deg sat={st['saturate']:.2f} "
-                f"paper={st['paper']:6s} home={st['home_opacity']:.2f} chat={st['chat_opacity']:.2f} "
+                f"paper={st['paper']:6s} cfade={st['center_fade']:.2f} home={st['home_opacity']:.2f} chat={st['chat_opacity']:.2f} "
                 f"({os.path.getsize(fp)/1024:5.1f} KiB)"
             )
         return
@@ -420,7 +456,7 @@ def main():
                 pref, fp, dk,
                 st.get("speed"), st.get("motion"), st.get("chroma"),
                 None, st.get("opacity"), st.get("paper"),
-                st.get("hue"), st.get("saturate"),
+                st.get("hue"), st.get("saturate"), st.get("center_fade"),
                 st.get("home_opacity"), st.get("chat_opacity"),
             )
             print(f"  loaded {os.path.basename(fp):26s} ({sz/1024:5.1f} KiB)")
@@ -430,18 +466,18 @@ def main():
 
     speed, motion, chroma = args.speed, args.motion, args.chroma
     intensity, opacity, paper = args.intensity, args.opacity, args.paper
-    hue, saturate = args.hue, args.saturate
+    hue, saturate, center_fade = args.hue, args.saturate, args.center_fade
     home_op, chat_op = args.home_opacity, args.chat_opacity
 
     if args.reset:
         prof = PROFILES["default"]
         speed, motion, chroma = prof["speed"], prof["motion"], prof["chroma"]
-        intensity, opacity, paper = prof["intensity"], None, prof["paper"]
+        intensity, opacity, paper, center_fade = prof["intensity"], None, prof["paper"], prof["center_fade"]
         hue, saturate = 0.0, 1.0
         home_op = 1.0
         for pref, fp, dk in targets:
-            default_chat_op = 0.56 if dk else 0.62
-            sz = tune_theme(pref, fp, dk, speed, motion, chroma, intensity, opacity, paper, hue, saturate, home_op, default_chat_op)
+            default_chat_op = 0.86 if dk else 0.90
+            sz = tune_theme(pref, fp, dk, speed, motion, chroma, intensity, opacity, paper, hue, saturate, center_fade, home_op, default_chat_op)
             print(f"  reset {os.path.basename(fp):27s} ({sz/1024:5.1f} KiB)")
         return
 
@@ -452,18 +488,19 @@ def main():
         chroma = prof["chroma"] if chroma is None else chroma
         intensity = prof["intensity"] if intensity is None else intensity
         paper = prof["paper"] if paper is None else paper
+        center_fade = prof["center_fade"] if center_fade is None else center_fade
         home_op = prof["home_opacity"] if home_op is None else home_op
         chat_op = prof["chat_opacity"] if chat_op is None else chat_op
 
-    if all(v is None for v in (speed, motion, chroma, intensity, opacity, paper, hue, saturate, home_op, chat_op)):
+    if all(v is None for v in (speed, motion, chroma, intensity, opacity, paper, hue, saturate, center_fade, home_op, chat_op)):
         p.print_help()
         return
 
     for pref, fp, dk in targets:
         eff_chat_op = chat_op
         if args.profile == "default" and eff_chat_op is None:
-            eff_chat_op = 0.56 if dk else 0.62
-        sz = tune_theme(pref, fp, dk, speed, motion, chroma, intensity, opacity, paper, hue, saturate, home_op, eff_chat_op)
+            eff_chat_op = 0.86 if dk else 0.90
+        sz = tune_theme(pref, fp, dk, speed, motion, chroma, intensity, opacity, paper, hue, saturate, center_fade, home_op, eff_chat_op)
         print(f"  tuned {os.path.basename(fp):27s} ({sz/1024:5.1f} KiB)")
 
 

@@ -41,6 +41,7 @@ Available options:
   - `breathe`: slow floating respiration without vertical scroll
   - `still`: static watercolor painting
 - `--chroma <on|off>`: subtle 56-second ambient hue/light breathing
+- `--center-fade <0.0..1.0>`: progressive center transparency mask (`0.0` = full washes across center, `0.88` = default translucent reading corridor, `1.0` = bare cotton paper center)
 - `--intensity <subtle|balanced|vivid>` or `--opacity <0.10..1.00>`
 - `--home-opacity <0.10..1.00>` / `--chat-opacity <0.10..1.00>`: adjust Home or Chat surface opacity in `themes/*.json` independently while keeping the shared SVG transition smooth
 - `--paper <smooth|fine|rough>`: satin smooth (`smooth`), cold-press fine (`fine`, default), pronounced deckle (`rough`)

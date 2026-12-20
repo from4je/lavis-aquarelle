@@ -969,25 +969,31 @@ def build_unified_svg(cfg, out_path, speed=2.0, is_dark=False):
       <image href="data:image/webp;base64,{paper_b64}" width="256" height="256"/>
     </pattern>
 {chr(10).join(def_pats)}
-    <linearGradient id="center-calm" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="{bg_mid}" stop-opacity="0"/>
-      <stop offset="18%" stop-color="{bg_mid}" stop-opacity="0.16"/>
-      <stop offset="50%" stop-color="{bg_mid}" stop-opacity="0.56"/>
-      <stop offset="82%" stop-color="{bg_mid}" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="{bg_mid}" stop-opacity="0"/>
+    <linearGradient id="center-fade-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="16%" stop-color="#f2f2f2"/>
+      <stop offset="30%" stop-color="#7a7a7a"/>
+      <stop offset="42%" stop-color="#2b2b2b"/>
+      <stop offset="50%" stop-color="#1f1f1f"/>
+      <stop offset="58%" stop-color="#2b2b2b"/>
+      <stop offset="70%" stop-color="#7a7a7a"/>
+      <stop offset="84%" stop-color="#f2f2f2"/>
+      <stop offset="100%" stop-color="#ffffff"/>
     </linearGradient>
+    <mask id="center-fade-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="{vw}" height="{vh}">
+      <rect width="{vw}" height="{vh}" fill="url(#center-fade-grad)"/>
+    </mask>
   </defs>
   <rect width="{vw}" height="{vh}" fill="url(#paper-bg)"/>
   <!-- Stationary cold-press Arches cotton paper tooth -->
   <rect width="{vw}" height="{vh}" fill="url(#paper-tooth)" opacity="{paper_op}" style="mix-blend-mode:{paper_blend}"/>
-  <g class="wash-stage">
+  <g class="wash-stage" style="mix-blend-mode:{blend_mode}">
     <g class="chroma-wrap">
-      <g style="mix-blend-mode:{blend_mode}">
+      <g class="wash-group" mask="url(#center-fade-mask)">
 {chr(10).join(groups)}
       </g>
     </g>
   </g>
-  <rect width="{vw}" height="{vh}" fill="url(#center-calm)"/>
   <rect width="{vw}" height="{vh}" fill="url(#paper-tooth)" opacity="{float(paper_op) * 0.42:.2f}" style="mix-blend-mode:{paper_blend}"/>
 </svg>
 '''
@@ -1017,8 +1023,8 @@ def write_theme_json(col, mode_key):
     cfg = col[mode_key]
     p = cfg["asset_prefix"]
     shared_src = f"assets/lavis-{p}.svg"
-    # Shared SVG between Home and Chat -> seamless visual continuity on Home <-> Chat switch + 50% smaller plugin!
-    chat_op = 0.56 if mode_key == "dark" else 0.62
+    # Shared SVG between Home and Chat -> progressive center-transparency mask keeps flanks vivid & center crystal-clear!
+    chat_op = 0.86 if mode_key == "dark" else 0.90
     data = {
         "id": cfg["id"],
         "label": col["label"],

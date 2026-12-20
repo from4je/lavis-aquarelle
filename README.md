@@ -4,7 +4,7 @@ A collection of **9 paired Light & Dark abstract animated watercolor themes** (1
 
 Each theme pairs shader-generated organic watercolor washes with cold-press cotton-paper texture, capillary drying edges, and seamless 60 FPS GPU-composited upward motion—designed to frame Home and Chat views while keeping prose and syntax highlighting effortless to read.
 
-![Lavis Aquarelle — 9 Light & Dark Theme Previews](docs/preview.png)
+![Lavis Aquarelle — 9 Animated Light & Dark Watercolor Themes](docs/preview-live.gif)
 
 ## Included Themes
 

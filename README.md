@@ -6,6 +6,12 @@ Each theme pairs shader-generated organic watercolor washes with cold-press cott
 
 ![Lavis Aquarelle — 9 Animated Light & Dark Watercolor Themes](docs/preview-live.gif)
 
+## In Action in Antigravity
+
+| Dark Mode (`Lavis Aquarelle`) | Light Mode (`Lavis Aquarelle`) |
+| :---: | :---: |
+| ![Lavis Aquarelle Dark inside Antigravity](docs/in-action-dark.gif) | ![Lavis Aquarelle Light inside Antigravity](docs/in-action-light.gif) |
+
 ## Included Themes
 
 Every preset ships with matching **Dark** and **Light** variants under one shared label:

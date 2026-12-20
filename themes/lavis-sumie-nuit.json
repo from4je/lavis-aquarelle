@@ -46,7 +46,7 @@
     "home": {
       "src": "assets/lavis-sumie-nuit.svg",
       "rendering": "auto",
-      "opacity": 1
+      "opacity": 1.0
     },
     "chat": {
       "src": "assets/lavis-sumie-nuit.svg",

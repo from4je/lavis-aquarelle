@@ -46,7 +46,7 @@
     "home": {
       "src": "assets/lavis-botanique-jour.svg",
       "rendering": "auto",
-      "opacity": 1
+      "opacity": 1.0
     },
     "chat": {
       "src": "assets/lavis-botanique-jour.svg",

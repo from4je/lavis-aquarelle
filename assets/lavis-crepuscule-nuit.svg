@@ -1,17 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
   <style>
-    /* lavis: speed=2.00 motion=rise chroma=on */
+    /* lavis: speed=2.00 motion=rise chroma=off */
     @keyframes riseWash { from { transform: translate3d(0px, 0px, 0px); } to { transform: translate3d(0px, -1024px, 0px); } }
     @keyframes sway1 { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(34px); } }
     @keyframes sway2 { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(-38px); } }
     @keyframes sway3 { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(28px); } }
     @keyframes sway4 { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(-32px); } }
-    @keyframes chromaDrift {
-      0%, 100% { filter: hue-rotate(0deg) saturate(1.00); }
-      33% { filter: hue-rotate(5deg) saturate(1.04); }
-      66% { filter: hue-rotate(-5deg) saturate(0.97); }
-    }
-    .chroma-wrap { animation: chromaDrift 56.0s ease-in-out infinite; }
+    .chroma-wrap { animation: none; }
     .r1 { animation: riseWash 16.50s linear -2.0s infinite; }
     .r2 { animation: riseWash 19.50s linear -7.5s infinite; }
     .r3 { animation: riseWash 14.00s linear -4.2s infinite; }
@@ -55,11 +50,11 @@
     <linearGradient id="center-fade-grad" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#ffffff"/>
       <stop offset="16%" stop-color="#f2f2f2"/>
-      <stop offset="30%" stop-color="#7a7a7a"/>
-      <stop offset="42%" stop-color="#2b2b2b"/>
+      <stop offset="30%" stop-color="#7b7b7b"/>
+      <stop offset="42%" stop-color="#2c2c2c"/>
       <stop offset="50%" stop-color="#1f1f1f"/>
-      <stop offset="58%" stop-color="#2b2b2b"/>
-      <stop offset="70%" stop-color="#7a7a7a"/>
+      <stop offset="58%" stop-color="#2c2c2c"/>
+      <stop offset="70%" stop-color="#7b7b7b"/>
       <stop offset="84%" stop-color="#f2f2f2"/>
       <stop offset="100%" stop-color="#ffffff"/>
     </linearGradient>
@@ -75,26 +70,25 @@
       <g class="wash-group" mask="url(#center-fade-mask)">
         <g class="s1" opacity="0.72">
           <g class="r1">
-            <rect x="-1920" y="-1024" width="7680" height="4152" fill="url(#pat-1)"/>
+            <rect x="-48" y="0" width="2016" height="2104" fill="url(#pat-1)"/>
           </g>
         </g>
         <g class="s2" opacity="0.64">
           <g class="r2">
-            <rect x="-1920" y="-1024" width="7680" height="4152" fill="url(#pat-2)"/>
+            <rect x="-48" y="0" width="2016" height="2104" fill="url(#pat-2)"/>
           </g>
         </g>
         <g class="s3" opacity="0.50">
           <g class="r3">
-            <rect x="-1920" y="-1024" width="7680" height="4152" fill="url(#pat-3)"/>
+            <rect x="-48" y="0" width="2016" height="2104" fill="url(#pat-3)"/>
           </g>
         </g>
         <g class="s4" opacity="0.34">
           <g class="r4">
-            <rect x="-1920" y="-1024" width="7680" height="4152" fill="url(#pat-4)"/>
+            <rect x="-48" y="0" width="2016" height="2104" fill="url(#pat-4)"/>
           </g>
         </g>
       </g>
     </g>
   </g>
-  <rect width="1920" height="1080" fill="url(#paper-tooth)" opacity="0.09" style="mix-blend-mode:soft-light"/>
 </svg>

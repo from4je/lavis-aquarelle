@@ -54,8 +54,8 @@ INTENSITY_PRESETS = {
     "vivid": (1.00, 1.22),
 }
 PROFILES = {
-    "default": {"speed": 2.0, "motion": "rise",        "chroma": "on",  "intensity": "balanced", "paper": "fine",   "center_fade": 0.88, "home_opacity": 1.00, "chat_opacity": None},
-    "zen":     {"speed": 0.8, "motion": "breathe",     "chroma": "on",  "intensity": "subtle",   "paper": "fine",   "center_fade": 0.92, "home_opacity": 0.95, "chat_opacity": 0.78},
+    "default": {"speed": 2.0, "motion": "rise",        "chroma": "off", "intensity": "balanced", "paper": "fine",   "center_fade": 0.88, "home_opacity": 1.00, "chat_opacity": None},
+    "zen":     {"speed": 0.8, "motion": "breathe",     "chroma": "off", "intensity": "subtle",   "paper": "fine",   "center_fade": 0.92, "home_opacity": 0.95, "chat_opacity": 0.78},
     "focus":   {"speed": 0.9, "motion": "rise",        "chroma": "off", "intensity": "subtle",   "paper": "smooth", "center_fade": 0.96, "home_opacity": 0.90, "chat_opacity": 0.72},
     "dynamic": {"speed": 2.4, "motion": "parallax-4d", "chroma": "on",  "intensity": "vivid",    "paper": "fine",   "center_fade": 0.82, "home_opacity": 1.00, "chat_opacity": 0.92},
     "gallery": {"speed": 1.0, "motion": "still",       "chroma": "off", "intensity": "balanced", "paper": "rough",  "center_fade": 0.75, "home_opacity": 1.00, "chat_opacity": 0.86},
@@ -107,7 +107,7 @@ def parse_current_state(txt, is_dark, prefix):
     state = {
         "speed": 2.0,
         "motion": "rise",
-        "chroma": "on",
+        "chroma": "off",
         "opacity": 1.0,
         "hue": 0.0,
         "saturate": 1.0,
@@ -159,7 +159,8 @@ def parse_current_state(txt, is_dark, prefix):
     tj = theme_json_for_prefix(prefix)
     if tj:
         try:
-            d = json.load(open(tj, encoding="utf-8"))
+            with open(tj, encoding="utf-8") as f:
+                d = json.load(f)
             wp = d.get("wallpapers", {})
             if "home" in wp and "opacity" in wp["home"]:
                 state["home_opacity"] = float(wp["home"]["opacity"])
@@ -297,8 +298,29 @@ def build_center_fade_grad(fade):
     </linearGradient>'''
 
 
+def layer_rect_bounds(motion, lid, vw=1920, vh=1080, tile_w=1920, tile_h=1024):
+    """Exact minimal SVG <rect> bounds per layer so Chromium never rasterizes oversized tiles."""
+    if motion == "still":
+        return 0, 0, vw, vh + 580
+    if motion == "breathe":
+        return -48, 0, vw + 96, vh + 320
+    if motion == "diagonal":
+        return -tile_w, 0, tile_w + vw, vh + tile_h
+    if motion == "parallax-4d":
+        if lid == 1:  # 0->+W, 0->-H
+            return -tile_w, 0, tile_w + vw, vh + tile_h
+        if lid == 2:  # 0->-W, 0->-H
+            return 0, 0, tile_w + vw, vh + tile_h
+        if lid == 3:  # 0->+W, 0->+H
+            return -tile_w, -tile_h, tile_w + vw, vh + tile_h
+        return 0, -tile_h, tile_w + vw, vh + tile_h
+    # rise / fall (default): sway +/-38px in X, 0..-tile_h in Y -> 7.5x smaller than 7680x4152!
+    return -48, 0, vw + 96, vh + tile_h
+
+
 def tune_theme(prefix, path, is_dark, speed, motion, chroma, intensity, opacity_override, paper, hue, saturate, center_fade, home_op, chat_op):
-    txt = open(path, encoding="utf-8").read()
+    with open(path, encoding="utf-8") as f:
+        txt = f.read()
     cur = parse_current_state(txt, is_dark, prefix)
 
     # Detect pattern tile dimensions from SVG (supports 1920x1024 seamlessly)
@@ -313,6 +335,15 @@ def tune_theme(prefix, path, is_dark, speed, motion, chroma, intensity, opacity_
         txt, n = re.subn(r"  <style>.*?</style>", lambda _m: new_style, txt, count=1, flags=re.S)
         if n != 1:
             raise RuntimeError(f"Could not find <style> block in {path}")
+        # Keep each layer's <rect> tightly sized to its active motion bounds
+        for lid in (1, 2, 3, 4):
+            rx, ry, rw, rh = layer_rect_bounds(eff_motion, lid, 1920, 1080, tile_w, tile_h)
+            txt = re.sub(
+                rf'<rect x="-?\d+" y="-?\d+" width="\d+" height="\d+" fill="url\(#pat-{lid}\)"/>',
+                f'<rect x="{rx}" y="{ry}" width="{rw}" height="{rh}" fill="url(#pat-{lid})"/>',
+                txt,
+                count=1,
+            )
 
     if intensity is not None or opacity_override is not None or hue is not None or saturate is not None:
         blend = "screen" if is_dark else "multiply"
@@ -362,6 +393,9 @@ def tune_theme(prefix, path, is_dark, speed, motion, chroma, intensity, opacity_
             m2, m1 = matches[1], matches[0]
             txt = txt[:m2.start(2)] + f"{op_top:.2f}" + txt[m2.end(2):]
             txt = txt[:m1.start(2)] + f"{op_base:.2f}" + txt[m1.end(2):]
+        elif len(matches) == 1:
+            m1 = matches[0]
+            txt = txt[:m1.start(2)] + f"{op_base:.2f}" + txt[m1.end(2):]
 
     raw = txt.encode("utf-8")
     if len(raw) > 512 * 1024:
@@ -374,7 +408,8 @@ def tune_theme(prefix, path, is_dark, speed, motion, chroma, intensity, opacity_
     if home_op is not None or chat_op is not None:
         tj = theme_json_for_prefix(prefix)
         if tj:
-            data = json.load(open(tj, encoding="utf-8"))
+            with open(tj, encoding="utf-8") as f:
+                data = json.load(f)
             wp = data.setdefault("wallpapers", {})
             if home_op is not None and "home" in wp:
                 wp["home"]["opacity"] = round(max(0.10, min(1.00, home_op)), 2)
@@ -422,7 +457,8 @@ def main():
 
     if args.status:
         for pref, fp, dk in targets:
-            st = parse_current_state(open(fp, encoding="utf-8").read(), dk, pref)
+            with open(fp, encoding="utf-8") as f:
+                st = parse_current_state(f.read(), dk, pref)
             print(
                 f"  {os.path.basename(fp):26s} "
                 f"motion={st['motion']:11s} speed={st['speed']:4.2f}x chroma={st['chroma']:3s} "
@@ -435,18 +471,20 @@ def main():
     if args.save_preset:
         snapshot = {}
         for pref, fp, dk in targets:
-            snapshot[pref] = parse_current_state(open(fp, encoding="utf-8").read(), dk, pref)
+            with open(fp, encoding="utf-8") as f:
+                snapshot[pref] = parse_current_state(f.read(), dk, pref)
         out_p = os.path.expanduser(args.save_preset)
         os.makedirs(os.path.dirname(os.path.abspath(out_p)), exist_ok=True)
         with open(out_p, "w", encoding="utf-8") as f:
-            json.dump({"version": "2.3.0", "themes": snapshot}, f, indent=2)
+            json.dump({"version": "2.4.0", "themes": snapshot}, f, indent=2)
             f.write("\n")
         print(f"Saved preset for {len(snapshot)} theme(s) -> {out_p}")
         return
 
     if args.load_preset:
         in_p = os.path.expanduser(args.load_preset)
-        preset = json.load(open(in_p, encoding="utf-8")).get("themes", {})
+        with open(in_p, encoding="utf-8") as f:
+            preset = json.load(f).get("themes", {})
         applied = 0
         for pref, fp, dk in targets:
             if pref not in preset:

@@ -48,7 +48,7 @@ Available options:
 - `--hue <deg>` (`-180..180`) and `--saturate <float>` (e.g. `0.85`..`1.30`)
 - `--save-preset <file>` / `--load-preset <file>`: portable JSON backup of user customizations
 - `--status`: inspect current cumulative settings on matching themes
-- `--reset`: restore defaults (`speed=2.0`, `motion=rise`, `chroma=on`, `intensity=balanced`, `paper=fine`, `hue=0`, `saturate=1.0`)
+- `--reset`: restore defaults (`speed=2.0`, `motion=rise`, `chroma=off`, `intensity=balanced`, `paper=fine`, `hue=0`, `saturate=1.0`)
 
 Edits are cumulative: changing `--motion` preserves your existing `--speed` and
 `--chroma`, and changing `--hue` preserves your existing `--intensity`/`--opacity`.

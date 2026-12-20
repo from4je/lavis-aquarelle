@@ -854,7 +854,7 @@ def render_tileable_xy_wash(
     return Image.fromarray(rgba, mode="RGBA")
 
 
-def build_unified_svg(cfg, out_path, speed=2.0, is_dark=False):
+def build_unified_svg(cfg, out_path, speed=0.67, is_dark=False):
     """Build one unified XY-tileable, stationary-paper, responsive, chroma-breathing SVG (<= 485 KiB) shared by Home & Chat."""
     t0 = time.time()
     vw, vh = 1920, 1080
@@ -1033,7 +1033,7 @@ def write_theme_json(col, mode_key):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--speed", type=float, default=2.0, help="Animation speed multiplier (default: 2.0)")
+    p.add_argument("--speed", type=float, default=0.67, help="Animation speed multiplier (default: 0.67)")
     p.add_argument("--force", action="store_true", help="Regenerate existing SVGs")
     p.add_argument("--check-only", action="store_true", help="Only verify WCAG contrasts")
     p.add_argument("--collections", nargs="*", help="Filter specific collection slugs")

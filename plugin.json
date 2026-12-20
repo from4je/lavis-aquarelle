@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "lavis-aquarelle",
   "displayName": "Lavis Aquarelle",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "description": "Nine animated watercolor themes (Light & Dark) with unified Home/Chat transitions, stationary cotton-paper tooth, responsive SVG adaptation, 6 motion modes including 4D parallax, WCAG AA contrast, and an instant customization studio.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

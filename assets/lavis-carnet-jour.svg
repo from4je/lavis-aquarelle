@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
   <style>
-    /* lavis: speed=2.00 motion=rise chroma=off */
+    /* lavis: speed=0.67 motion=rise chroma=off */
     @keyframes riseWash { from { transform: translate3d(0px, 0px, 0px); } to { transform: translate3d(0px, -1024px, 0px); } }
     @keyframes sway1 { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(34px); } }
     @keyframes sway2 { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(-38px); } }
     @keyframes sway3 { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(28px); } }
     @keyframes sway4 { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(-32px); } }
     .chroma-wrap { animation: none; }
-    .r1 { animation: riseWash 16.50s linear -2.0s infinite; }
-    .r2 { animation: riseWash 19.50s linear -7.5s infinite; }
-    .r3 { animation: riseWash 14.00s linear -4.2s infinite; }
-    .r4 { animation: riseWash 22.00s linear -11.0s infinite; }
-    .s1 { animation: sway1 11.50s ease-in-out -2s infinite; }
-    .s2 { animation: sway2 14.50s ease-in-out -5s infinite; }
-    .s3 { animation: sway3 18.50s ease-in-out -8s infinite; }
-    .s4 { animation: sway4 21.50s ease-in-out -11s infinite; }
+    .r1 { animation: riseWash 49.25s linear -2.0s infinite; }
+    .r2 { animation: riseWash 58.21s linear -7.5s infinite; }
+    .r3 { animation: riseWash 41.79s linear -4.2s infinite; }
+    .r4 { animation: riseWash 65.67s linear -11.0s infinite; }
+    .s1 { animation: sway1 34.33s ease-in-out -2s infinite; }
+    .s2 { animation: sway2 43.28s ease-in-out -5s infinite; }
+    .s3 { animation: sway3 55.22s ease-in-out -8s infinite; }
+    .s4 { animation: sway4 64.18s ease-in-out -11s infinite; }
     @media (max-width: 960px), (orientation: portrait) {
       .wash-stage { opacity: 0.72; }
       .s1, .s2, .s3, .s4 { animation-play-state: paused; }

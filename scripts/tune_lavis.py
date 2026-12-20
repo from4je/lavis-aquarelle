@@ -54,11 +54,11 @@ INTENSITY_PRESETS = {
     "vivid": (1.00, 1.22),
 }
 PROFILES = {
-    "default": {"speed": 2.0, "motion": "rise",        "chroma": "off", "intensity": "balanced", "paper": "fine",   "center_fade": 0.88, "home_opacity": 1.00, "chat_opacity": None},
-    "zen":     {"speed": 0.8, "motion": "breathe",     "chroma": "off", "intensity": "subtle",   "paper": "fine",   "center_fade": 0.92, "home_opacity": 0.95, "chat_opacity": 0.78},
-    "focus":   {"speed": 0.9, "motion": "rise",        "chroma": "off", "intensity": "subtle",   "paper": "smooth", "center_fade": 0.96, "home_opacity": 0.90, "chat_opacity": 0.72},
-    "dynamic": {"speed": 2.4, "motion": "parallax-4d", "chroma": "on",  "intensity": "vivid",    "paper": "fine",   "center_fade": 0.82, "home_opacity": 1.00, "chat_opacity": 0.92},
-    "gallery": {"speed": 1.0, "motion": "still",       "chroma": "off", "intensity": "balanced", "paper": "rough",  "center_fade": 0.75, "home_opacity": 1.00, "chat_opacity": 0.86},
+    "default": {"speed": 0.67, "motion": "rise",        "chroma": "off", "intensity": "balanced", "paper": "fine",   "center_fade": 0.88, "home_opacity": 1.00, "chat_opacity": None},
+    "zen":     {"speed": 0.45, "motion": "breathe",     "chroma": "off", "intensity": "subtle",   "paper": "fine",   "center_fade": 0.92, "home_opacity": 0.95, "chat_opacity": 0.78},
+    "focus":   {"speed": 0.50, "motion": "rise",        "chroma": "off", "intensity": "subtle",   "paper": "smooth", "center_fade": 0.96, "home_opacity": 0.90, "chat_opacity": 0.72},
+    "dynamic": {"speed": 1.60, "motion": "parallax-4d", "chroma": "on",  "intensity": "vivid",    "paper": "fine",   "center_fade": 0.82, "home_opacity": 1.00, "chat_opacity": 0.92},
+    "gallery": {"speed": 1.00, "motion": "still",       "chroma": "off", "intensity": "balanced", "paper": "rough",  "center_fade": 0.75, "home_opacity": 1.00, "chat_opacity": 0.86},
 }
 
 
@@ -105,7 +105,7 @@ def resolve_targets(themes, mode):
 
 def parse_current_state(txt, is_dark, prefix):
     state = {
-        "speed": 2.0,
+        "speed": 0.67,
         "motion": "rise",
         "chroma": "off",
         "opacity": 1.0,
@@ -427,7 +427,7 @@ def main():
     p.add_argument("--theme", nargs="*", default=["all"], help="Collection slug(s) or 'all'")
     p.add_argument("--mode", choices=["dark", "light", "both"], default="both")
     p.add_argument("--profile", choices=sorted(PROFILES.keys()), default=None, help="Apply a curated preset profile")
-    p.add_argument("--speed", type=float, default=None, help="Flow speed multiplier (default: 2.0)")
+    p.add_argument("--speed", type=float, default=None, help="Flow speed multiplier (default: 0.67)")
     p.add_argument("--motion", choices=["rise", "fall", "diagonal", "parallax-4d", "breathe", "still"], default=None)
     p.add_argument("--chroma", choices=["on", "off"], default=None, help="Subtle 56s ambient chromatic breathing")
     p.add_argument("--intensity", choices=["subtle", "balanced", "vivid"], default=None)

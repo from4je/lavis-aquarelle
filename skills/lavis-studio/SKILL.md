@@ -32,7 +32,7 @@ Available options:
 - `--theme <slug|all>`: `aquarelle`, `sumie`, `botanique`, `cyanotype`, `crepuscule`, `sakura`, `boreal`, `carnet`, `alphabet`, or `all`
 - `--mode <dark|light|both>`
 - `--profile <default|zen|focus|dynamic|gallery>`: one-command curated presets
-- `--speed <float>`: `0.5` (meditative), `1.0` (gentle), `2.0` (default lively), `3.0` (dynamic)
+- `--speed <float>`: `0.4` (meditative), `0.67` (default calm), `1.5` (lively), `2.5` (dynamic)
 - `--motion <rise|fall|diagonal|parallax-4d|breathe|still>`:
   - `rise`: seamless continuous upward flow (default)
   - `fall`: gentle downward cascade
@@ -48,7 +48,7 @@ Available options:
 - `--hue <deg>` (`-180..180`) and `--saturate <float>` (e.g. `0.85`..`1.30`)
 - `--save-preset <file>` / `--load-preset <file>`: portable JSON backup of user customizations
 - `--status`: inspect current cumulative settings on matching themes
-- `--reset`: restore defaults (`speed=2.0`, `motion=rise`, `chroma=off`, `intensity=balanced`, `paper=fine`, `hue=0`, `saturate=1.0`)
+- `--reset`: restore defaults (`speed=0.67`, `motion=rise`, `chroma=off`, `intensity=balanced`, `paper=fine`, `hue=0`, `saturate=1.0`)
 
 Edits are cumulative: changing `--motion` preserves your existing `--speed` and
 `--chroma`, and changing `--hue` preserves your existing `--intensity`/`--opacity`.

@@ -151,7 +151,7 @@ def parse_current_state(txt, is_dark, prefix):
         ratio = float(pm.group(1)) / max(base_default, 1e-4)
         state["paper"] = min(PAPER_MULT, key=lambda k: abs(PAPER_MULT[k] - ratio))
 
-    cf_m = re.search(r'<stop offset="50%" stop-color="#([0-9a-fA-F]{2})', txt)
+    cf_m = re.search(r'id="center-fade-grad".*?<stop offset="50%" stop-color="#([0-9a-fA-F]{2})', txt, re.S)
     if cf_m:
         center_luma = int(cf_m.group(1), 16) / 255.0
         state["center_fade"] = round(1.0 - center_luma, 2)

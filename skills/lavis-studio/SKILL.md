@@ -5,8 +5,8 @@ description: >-
   the user wants to customize Lavis Aquarelle wash speed, motion direction
   (rise, fall, diagonal, parallax-4d, breathe, still), profiles (zen, focus,
   dynamic, gallery), ambient chroma breathing, chat/home background opacity,
-  paper texture grain (smooth, fine, rough), shift hues, save/load presets, or
-  generate a brand-new Light and Dark animated watercolor theme palette.
+  center fade, shift hues, save/load presets, or generate a brand-new Light and
+  Dark animated watercolor theme palette.
 ---
 
 # Lavis Studio — Watercolor Theme Customization
@@ -21,11 +21,11 @@ holds:
 - `scripts/build_lavis_plugin.py` — single-core procedural XY-tileable watercolor generator (`numpy` + `Pillow`)
 - `themes/*.json` and unified `assets/lavis-*.svg` (shared seamlessly by Home & Chat)
 
-## Workflow 1 — Instant Tuning (Profiles, Motion, Speed, Chroma, Paper, Hue, Presets)
+## Workflow 1 — Instant Tuning (Profiles, Motion, Speed, Chroma, Center Fade, Hue, Presets)
 
 Use `scripts/tune_lavis.py` whenever the user asks to adjust flow speed, change
 direction, apply a mood profile, soften Chat washes, toggle chromatic breathing,
-adjust paper tooth, shift tint, or save/restore presets. It uses **Python stdlib
+adjust center transparency, shift tint, or save/restore presets. It uses **Python stdlib
 only** and runs in under 0.1 seconds.
 
 Available options:
@@ -44,11 +44,10 @@ Available options:
 - `--center-fade <0.0..1.0>`: progressive center transparency mask (`0.0` = full washes across center, `0.88` = default translucent reading corridor, `1.0` = bare cotton paper center)
 - `--intensity <subtle|balanced|vivid>` or `--opacity <0.10..1.00>`
 - `--home-opacity <0.10..1.00>` / `--chat-opacity <0.10..1.00>`: adjust Home or Chat surface opacity in `themes/*.json` independently while keeping the shared SVG transition smooth
-- `--paper <smooth|fine|rough>`: satin smooth zero-grain (`smooth`), cold-press fine (`fine`, default), pronounced deckle (`rough`)
 - `--hue <deg>` (`-180..180`) and `--saturate <float>` (e.g. `0.85`..`1.30`)
 - `--save-preset <file>` / `--load-preset <file>`: portable JSON backup of user customizations
 - `--status`: inspect current cumulative settings on matching themes
-- `--reset`: restore defaults (`speed=0.67`, `motion=rise`, `chroma=off`, `intensity=balanced`, `paper=fine`, `hue=0`, `saturate=1.0`)
+- `--reset`: restore defaults (`speed=0.67`, `motion=rise`, `chroma=off`, `intensity=balanced`, `center-fade=0.88`, `hue=0`, `saturate=1.0`)
 
 Edits are cumulative: changing `--motion` preserves your existing `--speed` and
 `--chroma`, and changing `--hue` preserves your existing `--intensity`/`--opacity`.
@@ -59,8 +58,8 @@ Examples:
 # Apply a calm focus preset and save it outside the plugin
 python3 <PLUGIN_ROOT>/scripts/tune_lavis.py --profile focus --save-preset ~/.config/lavis-preset.json
 
-# Switch Lavis Aquarelle to 4-direction parallax with rough cold-press paper
-python3 <PLUGIN_ROOT>/scripts/tune_lavis.py --theme aquarelle --motion parallax-4d --paper rough
+# Switch Lavis Aquarelle to 4-direction parallax with vivid washes
+python3 <PLUGIN_ROOT>/scripts/tune_lavis.py --theme aquarelle --motion parallax-4d --intensity vivid
 
 # Make chat washes calmer across all themes while keeping Home vivid
 python3 <PLUGIN_ROOT>/scripts/tune_lavis.py --chat-opacity 0.45

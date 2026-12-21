@@ -2,7 +2,7 @@
 
 A collection of **9 paired Light & Dark abstract animated watercolor themes** (18 themes total) plus an interactive **`/lavis-studio`** customization skill for Antigravity.
 
-Each theme pairs seamless XY-tileable organic watercolor washes over **stationary cold-press cotton-paper texture** with **unified Home & Chat transitions**, responsive narrow-pane softening, and resolution-independent GPU animation at your monitor's full refresh rate (**60–240+ Hz**, **1080p / 1440p / 4K / ultrawide**).
+Each theme pairs seamless XY-tileable organic watercolor washes over a **silky grain-free backdrop** with **unified Home & Chat transitions**, responsive narrow-pane softening, and resolution-independent GPU animation at your monitor's full refresh rate (**60–240+ Hz**, **1080p / 1440p / 4K / ultrawide**).
 
 ## In Action in Antigravity
 
@@ -35,7 +35,7 @@ Invoke `/lavis-studio` in Antigravity (or click any starter prompt chip) to cust
 - **6 seamless GPU motion modes** — `rise`, `fall`, `diagonal`, `parallax-4d` (4-direction parallax), `breathe`, or `still`, at any speed (`0.5x`–`3.0x`).
 - **Curated quick profiles** — `default`, `zen`, `focus`, `dynamic`, or `gallery`.
 - **Ambient chromatic breathing** — subtle 56-second light/hue drift (`--chroma on|off`).
-- **Independent Home & Chat softness** — dial `--chat-opacity`, `--home-opacity`, `--intensity`, `--paper` (`smooth` / `fine` / `rough`), and `--hue` / `--saturate` cumulatively.
+- **Independent Home & Chat softness** — dial `--chat-opacity`, `--home-opacity`, `--center-fade`, `--intensity`, and `--hue` / `--saturate` cumulatively.
 - **Portable presets** — save and reload your customizations across plugin updates (`--save-preset` / `--load-preset`).
 - **Custom Light & Dark palettes** — describe any mood or brand palette to generate a new WCAG AA verified theme.
 
@@ -43,7 +43,7 @@ Invoke `/lavis-studio` in Antigravity (or click any starter prompt chip) to cust
 # Apply a calm meditative preset
 python3 scripts/tune_lavis.py --profile zen
 
-# Switch all themes to 4-direction parallax over stationary cotton paper
+# Switch all themes to 4-direction parallax
 python3 scripts/tune_lavis.py --motion parallax-4d --speed 1.6
 
 # Soften Chat wash opacity while keeping Home vivid, and save your preset
@@ -57,7 +57,7 @@ python3 scripts/tune_lavis.py --reset
 ## Features
 
 - **Smooth Home ↔ Chat continuity** — Home and Chat share the exact same unified SVG asset with gentler Chat surface opacity, eliminating jarring artwork jumps and halving plugin size.
-- **Stationary cotton paper + zero-saveLayer 4K 144+ Hz GPU washes** — algebraically pre-composited `source-over` XY-tileable washes (zero `<mask>`, zero wash `<pattern>`, zero blend/opacity `saveLayer`s) glide seamlessly in any direction at native refresh rates (**60–240+ Hz**, **1080p / 1440p / 4K / 5K / ultrawide**, `~2.5×` faster Skia rasterization in 4K) with zero seams.
+- **Zero-saveLayer, zero-pattern 4K 144+ Hz GPU washes** — algebraically pre-composited `source-over` XY-tileable washes (zero `<mask>`, zero `<pattern>`, zero blend/opacity `saveLayer`s) glide seamlessly in any direction at native refresh rates (**60–240+ Hz**, **1080p / 1440p / 4K / 5K / ultrawide**, `~3×` faster Skia rasterization in 4K) with zero seams.
 - **Responsive & accessible by design** — embedded SVG `@media` rules automatically soften washes on narrow/portrait chat panes (`max-width: 960px`), lower opacity for `prefers-contrast: more`, and pause motion for `prefers-reduced-motion: reduce`.
 - **WCAG AA verified** — all 18 themes meet contrast targets across UI tokens and Prism syntax highlighting.
 - **Self-contained** — 18 local SVG assets (`<= 480 KiB` each), zero external requests, zero runtime scripts, and stdlib-only instant tuning.

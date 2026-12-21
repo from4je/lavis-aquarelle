@@ -735,8 +735,6 @@ def upsample_f32(arr, target_w, target_h):
     return np.asarray(im.resize((target_w, target_h), Image.Resampling.BICUBIC), dtype=np.float32)
 
 
-_PAPER_BASE_CACHE = {}
-_PAPER_TILE_CACHE = {}
 _XY_GRID_CACHE = {}
 
 
@@ -747,88 +745,6 @@ def get_xy_grid(w, h):
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     res = (xx / float(w), yy / float(h), w / float(h))
     _XY_GRID_CACHE[key] = res
-    return res
-
-
-def _get_paper_base_rgb(dark=False):
-    key = "dark" if dark else "light"
-    if key in _PAPER_BASE_CACHE:
-        return _PAPER_BASE_CACHE[key]
-    size = 256
-    rng = np.random.default_rng(88 if dark else 77)
-    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
-    u = xx / float(size)
-    v = yy / float(size)
-
-    def tile_noise(nx, ny):
-        g = rng.uniform(-1.0, 1.0, (ny, nx)).astype(np.float32)
-        return sample_periodic(g, u * nx, v * ny)
-
-    h = (
-        0.34 * tile_noise(12, 12)
-        + 0.30 * tile_noise(26, 26)
-        + 0.20 * tile_noise(56, 56)
-        + 0.09 * tile_noise(18, 72)
-        + 0.07 * tile_noise(72, 18)
-    ).astype(np.float32)
-    h = (h - h.min()) / max(float(h.max() - h.min()), 1e-5)
-    dx = np.roll(h, -1, axis=1) - np.roll(h, 1, axis=1)
-    dy = np.roll(h, -1, axis=0) - np.roll(h, 1, axis=0)
-    shade = dx * 0.72 + dy * 0.69
-
-    if not dark:
-        val = np.clip(0.988 + 0.12 * shade - 0.020 * (1.0 - h), 0.88, 1.0)
-        rgb = np.stack([val, val * 0.996, val * 0.990], axis=-1)
-    else:
-        val = np.clip(0.50 + 0.38 * shade + 0.08 * (h - 0.5), 0.25, 0.75)
-        rgb = np.stack([val * 0.94, val * 0.98, np.clip(val * 1.05, 0.0, 1.0)], axis=-1)
-
-    _PAPER_BASE_CACHE[key] = rgb.astype(np.float32)
-    return _PAPER_BASE_CACHE[key]
-
-
-def get_paper_tile_rgba(bg_mid_hex, dark=False):
-    """
-    Build a compact 256x256 seamless RGBA paper-tooth tile calibrated for pure source-over
-    compositing (zero soft-light/multiply saveLayer!). Baked at rough strength (1.45x default)
-    so tune_lavis.py dials smooth=0.00 / fine=0.69 / rough=1.00 cleanly via leaf opacity.
-    """
-    key = (bg_mid_hex.upper(), bool(dark))
-    if key in _PAPER_TILE_CACHE:
-        return _PAPER_TILE_CACHE[key]
-
-    t = _get_paper_base_rgb(dark=dark)
-    cb = hex_to_rgb01(bg_mid_hex)[None, None, :]
-    rough_op = (0.22 if dark else 0.64) * 1.45
-
-    if dark:
-        hi = t > 0.5
-        d_hi = (2.0 * t - 1.0) * (np.sqrt(np.maximum(cb, 1e-6)) - cb)
-        d_lo = (2.0 * t - 1.0) * (cb - cb * cb)
-        target = np.clip(cb + rough_op * np.where(hi, d_hi, d_lo), 0.0, 1.0)
-        lum_diff = (target - cb).mean(axis=-1, keepdims=True)
-        is_ridge = lum_diff >= 0.0
-        c_ridge = np.array([0.72, 0.80, 0.96], dtype=np.float32)[None, None, :]
-        c_valley = np.array([0.0, 0.0, 0.0], dtype=np.float32)[None, None, :]
-        a_ridge = np.clip(np.maximum(lum_diff, 0.0) / max(float((c_ridge - cb).mean()), 0.05), 0.0, 1.0)
-        a_valley = np.clip(np.maximum(-lum_diff, 0.0) / max(float(cb.mean()), 0.02), 0.0, 1.0)
-        a = np.where(is_ridge, a_ridge, a_valley)
-        src = np.where(is_ridge, c_ridge, c_valley)
-    else:
-        target = np.clip(cb * (1.0 - rough_op * (1.0 - t)), 0.0, 1.0)
-        diff = (cb - target).mean(axis=-1, keepdims=True)
-        c_sh = np.array([0.52, 0.48, 0.43], dtype=np.float32)[None, None, :]
-        a = np.clip(np.maximum(diff, 0.0) / max(float((cb - c_sh).mean()), 0.10), 0.0, 1.0)
-        src = np.broadcast_to(c_sh, t.shape).copy()
-
-    rgba = np.empty((256, 256, 4), dtype=np.uint8)
-    rgba[..., :3] = np.clip(src * 255.0 + 0.5, 0, 255).astype(np.uint8)
-    rgba[..., 3] = np.clip(a[..., 0] * 255.0 + 0.5, 0, 255).astype(np.uint8)
-    img = Image.fromarray(rgba, mode="RGBA")
-    buf = io.BytesIO()
-    img.save(buf, format="WEBP", quality=75, alpha_quality=82, method=6)
-    res = base64.b64encode(buf.getvalue()).decode("ascii")
-    _PAPER_TILE_CACHE[key] = res
     return res
 
 
@@ -850,11 +766,11 @@ def render_tileable_xy_wash(
     w, h, seed, lobes, color_inner, color_mid, color_edge,
     bg_mid_hex, is_dark, layer_opacity=1.0, x_offset_px=0,
     max_alpha=0.90, threshold=0.38, softness=0.145, edge_boost=0.50,
-    hollow=0.30, gran_amp=0.18,
+    hollow=0.30,
 ):
     """
-    Render an RGBA watercolor layer that tiles seamlessly in BOTH X and Y, with:
-    - Half-res low-frequency warps & f_main upsampled via bicubic (~3.5x faster on 1 CPU core, MAD < 0.3/255)
+    Render a silky zero-grain RGBA watercolor layer that tiles seamlessly in BOTH X and Y, with:
+    - Half-res low-frequency warps & f_main upsampled via bicubic (~4x faster on 1 CPU core)
     - Layer opacity baked directly into WebP alpha (eliminates 4 per-frame Skia opacity saveLayers)
     - Exact algebraic screen (Dark) / multiply (Light) RGB map against bg_mid baked into pigment colors
       so pure hardware source-over compositing is algebraically identical to wash-stage blend!
@@ -895,8 +811,6 @@ def render_tileable_xy_wash(
         w, h,
     )
     f_fine = fbm_periodic_xy(xw, yw, seed + 11, [(18, 14, 1.0), (36, 28, 0.48)])
-    gran_field = fbm_periodic_xy(xn, yn, seed + 20, [(12, 10, 0.50), (26, 22, 0.30), (62, 52, 0.20)])
-    granulation = np.clip(1.0 + gran_amp * gran_field, 0.72, 1.28)
 
     wet = env + 0.34 * f_main + 0.12 * f_fine
     outer = smoothstep(threshold - softness, threshold + softness * 0.92, wet)
@@ -906,10 +820,10 @@ def render_tileable_xy_wash(
     ring_c = threshold + 0.052
     ring_w = max(softness * 0.56, 0.038)
     ring = np.exp(-0.5 * ((wet - ring_c) / ring_w) ** 2).astype(np.float32)
-    ring_var = smoothstep(-0.32, 0.42, f_fine + 0.35 * gran_field)
+    ring_var = smoothstep(-0.32, 0.42, f_fine)
     edge = ring * (0.45 + 0.85 * ring_var) * edge_boost
 
-    alpha = np.clip((body * granulation + edge * (0.72 + 0.55 * granulation)) * max_alpha, 0.0, 1.0)
+    alpha = np.clip((body + edge * 1.27) * max_alpha, 0.0, 1.0)
     alpha *= float(layer_opacity)
     alpha = np.where(alpha < 0.003, 0.0, alpha)
 
@@ -917,7 +831,7 @@ def render_tileable_xy_wash(
     c_md = np.array(color_mid, dtype=np.float32)[None, None, :]
     c_ed = np.array(color_edge, dtype=np.float32)[None, None, :]
 
-    t_mid = smoothstep(-0.45, 0.45, f_main + 0.25 * gran_field)[..., None]
+    t_mid = smoothstep(-0.45, 0.45, f_main)[..., None]
     rgb = c_in * (1.0 - t_mid) + c_md * t_mid
     t_edge = np.clip(edge / max(edge_boost, 0.1) * 0.85, 0.0, 0.92)[..., None]
     rgb = rgb * (1.0 - t_edge) + c_ed * t_edge
@@ -946,20 +860,18 @@ def render_tileable_xy_wash(
 
 def build_unified_svg(cfg, out_path, speed=0.67, is_dark=False, sw=960, sh=560):
     """
-    Build one ultra-fast, zero-saveLayer, 4K 144+ Hz XY-tileable responsive SVG (~318 KiB, <= 480 KiB)
+    Build one ultra-fast, zero-saveLayer, zero-pattern, 4K 144+ Hz XY-tileable responsive SVG (~250-290 KiB)
     shared seamlessly by Home & Chat:
     - Zero <mask> (replaced by 1 paper-colored horizontal gradient veil <rect>)
-    - Zero wash <pattern> (direct <image> + <use> tiling, exact tile_h = 1080 -> 2 draws/layer)
+    - Zero <pattern> anywhere (direct <image> + <use> tiling, exact tile_h = 1080 -> 2 draws/layer)
     - Zero group opacity or blend saveLayers (layer opacity baked in WebP alpha; screen/multiply
       algebraically baked into pigment RGB for pure hardware source-over compositing!)
-    - Compact 256x256 source-over RGBA cold-press paper grain (zero soft-light/multiply saveLayer)
+    - Silky grain-free backdrop for maximum clarity and GPU throughput
     """
     t0 = time.time()
     vw, vh = 1920, 1080
     tile_h = 1080
     bg_top, bg_mid, bg_bot = cfg["bg_grad"]
-    paper_b64 = get_paper_tile_rgba(bg_mid, dark=is_dark)
-    paper_op = "0.69"  # fine default (1.0 / 1.45 of baked rough tile; rough=1.00, smooth=0.00)
 
     seed_base = cfg["seed_base"]
 
@@ -982,7 +894,7 @@ def build_unified_svg(cfg, out_path, speed=0.67, is_dark=False, sw=960, sh=560):
             bg_mid_hex=bg_mid, is_dark=is_dark, layer_opacity=op_home, x_offset_px=shift_px,
             max_alpha=0.90, threshold=0.39, softness=0.140,
             edge_boost=0.44 if is_dark else 0.52,
-            hollow=0.30, gran_amp=0.14 if is_dark else 0.20,
+            hollow=0.30,
         )
         sprite_imgs.append((idx + 1, im))
 
@@ -1047,9 +959,6 @@ def build_unified_svg(cfg, out_path, speed=0.67, is_dark=False, sw=960, sh=560):
       <stop offset="50%" stop-color="{bg_mid}"/>
       <stop offset="100%" stop-color="{bg_bot}"/>
     </linearGradient>
-    <pattern id="paper-tooth" width="256" height="256" patternUnits="userSpaceOnUse">
-      <image href="data:image/webp;base64,{paper_b64}" width="256" height="256"/>
-    </pattern>
 {chr(10).join(def_imgs)}
     <linearGradient id="center-veil-grad" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="{bg_mid}" stop-opacity="0"/>
@@ -1070,7 +979,6 @@ def build_unified_svg(cfg, out_path, speed=0.67, is_dark=False, sw=960, sh=560):
     </g>
   </g>
   <rect class="center-veil" width="{vw}" height="{vh}" fill="url(#center-veil-grad)"/>
-  <rect class="paper-grain" width="{vw}" height="{vh}" fill="url(#paper-tooth)" opacity="{paper_op}"/>
 </svg>
 '''
 

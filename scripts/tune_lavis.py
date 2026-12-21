@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Lavis Aquarelle v2.6.0 — Zero-Dependency Instant Theme Tuner (Python stdlib only)
+Lavis Aquarelle v2.7.0 — Zero-Dependency Instant Theme Tuner (Python stdlib only)
 
 Instantly tunes speed, flow direction (rise, fall, diagonal, parallax-4d, breathe, still),
-ambient chromatic breathing (chroma), wash intensity, paper grain (smooth/fine/rough),
+ambient chromatic breathing (chroma), wash intensity, center fade,
 hue/saturation shifts, and Home/Chat opacity across Lavis Aquarelle themes in < 0.1s.
 
 All edits are cumulative and support named profiles + portable JSON presets.
@@ -47,19 +47,17 @@ PREFIX_TO_THEME_ID = {
     "jour": "lavis-aquarelle-jour",
 }
 
-PAPER_MULT = {"smooth": 0.25, "fine": 1.00, "rough": 1.45}
-PAPER_OP_V26 = {"smooth": 0.00, "fine": 0.69, "rough": 1.00}
 INTENSITY_PRESETS = {
     "subtle": (0.60, 0.95),
     "balanced": (1.00, 1.00),
     "vivid": (1.00, 1.22),
 }
 PROFILES = {
-    "default": {"speed": 0.67, "motion": "rise",        "chroma": "off", "intensity": "balanced", "paper": "fine",   "center_fade": 0.88, "home_opacity": 1.00, "chat_opacity": None},
-    "zen":     {"speed": 0.45, "motion": "breathe",     "chroma": "off", "intensity": "subtle",   "paper": "fine",   "center_fade": 0.92, "home_opacity": 0.95, "chat_opacity": 0.78},
-    "focus":   {"speed": 0.50, "motion": "rise",        "chroma": "off", "intensity": "subtle",   "paper": "smooth", "center_fade": 0.96, "home_opacity": 0.90, "chat_opacity": 0.72},
-    "dynamic": {"speed": 1.60, "motion": "parallax-4d", "chroma": "on",  "intensity": "vivid",    "paper": "fine",   "center_fade": 0.82, "home_opacity": 1.00, "chat_opacity": 0.92},
-    "gallery": {"speed": 1.00, "motion": "still",       "chroma": "off", "intensity": "balanced", "paper": "rough",  "center_fade": 0.75, "home_opacity": 1.00, "chat_opacity": 0.86},
+    "default": {"speed": 0.67, "motion": "rise",        "chroma": "off", "intensity": "balanced", "center_fade": 0.88, "home_opacity": 1.00, "chat_opacity": None},
+    "zen":     {"speed": 0.45, "motion": "breathe",     "chroma": "off", "intensity": "subtle",   "center_fade": 0.92, "home_opacity": 0.95, "chat_opacity": 0.78},
+    "focus":   {"speed": 0.50, "motion": "rise",        "chroma": "off", "intensity": "subtle",   "center_fade": 0.96, "home_opacity": 0.90, "chat_opacity": 0.72},
+    "dynamic": {"speed": 1.60, "motion": "parallax-4d", "chroma": "on",  "intensity": "vivid",    "center_fade": 0.82, "home_opacity": 1.00, "chat_opacity": 0.92},
+    "gallery": {"speed": 1.00, "motion": "still",       "chroma": "off", "intensity": "balanced", "center_fade": 0.75, "home_opacity": 1.00, "chat_opacity": 0.86},
 }
 
 
@@ -112,7 +110,6 @@ def parse_current_state(txt, is_dark, prefix):
         "opacity": 1.0,
         "hue": 0.0,
         "saturate": 1.0,
-        "paper": "fine",
         "center_fade": 0.88,
         "home_opacity": 1.0,
         "chat_opacity": 0.86 if is_dark else 0.90,
@@ -143,25 +140,6 @@ def parse_current_state(txt, is_dark, prefix):
         sm = re.search(r"saturate\(([0-9.]+)\)", style_s)
         if sm:
             state["saturate"] = float(sm.group(1))
-
-    pm_v26 = re.search(
-        r'<rect class="paper-grain" width="\d+" height="\d+" fill="url\(#paper-tooth\)" opacity="([0-9.]+)"/>',
-        txt,
-    )
-    if pm_v26:
-        op_val = float(pm_v26.group(1))
-        state["paper"] = min(PAPER_OP_V26, key=lambda k: abs(PAPER_OP_V26[k] - op_val))
-    else:
-        paper_blend = "soft-light" if is_dark else "multiply"
-        pm = re.search(
-            r'<rect width="\d+" height="\d+" fill="url\(#paper-tooth\)" opacity="([0-9.]+)" style="mix-blend-mode:'
-            + paper_blend + r'"/>',
-            txt,
-        )
-        if pm:
-            base_default = 0.22 if is_dark else 0.64
-            ratio = float(pm.group(1)) / max(base_default, 1e-4)
-            state["paper"] = min(PAPER_MULT, key=lambda k: abs(PAPER_MULT[k] - ratio))
 
     cv_m = re.search(r'id="center-veil-grad".*?<stop offset="50%" stop-color="[^"]+" stop-opacity="([0-9.]+)"/>', txt, re.S)
     if cv_m:
@@ -375,7 +353,7 @@ def layer_rect_bounds(motion, lid, vw=1920, vh=1080, tile_w=1920, tile_h=1024):
     return -48, 0, vw + 96, vh + tile_h
 
 
-def tune_theme(prefix, path, is_dark, speed, motion, chroma, intensity, opacity_override, paper, hue, saturate, center_fade, home_op, chat_op):
+def tune_theme(prefix, path, is_dark, speed, motion, chroma, intensity, opacity_override, hue, saturate, center_fade, home_op, chat_op):
     with open(path, encoding="utf-8") as f:
         txt = f.read()
     cur = parse_current_state(txt, is_dark, prefix)
@@ -477,34 +455,6 @@ def tune_theme(prefix, path, is_dark, speed, motion, chroma, intensity, opacity_
             if n != 1:
                 raise RuntimeError(f"Could not locate center-fade-grad in {path}")
 
-    if paper is not None:
-        if 'class="paper-grain"' in txt:
-            op_val = PAPER_OP_V26[paper]
-            txt, n = re.subn(
-                r'(<rect class="paper-grain" width="\d+" height="\d+" fill="url\(#paper-tooth\)" opacity=")([0-9.]+)("/>)',
-                rf"\g<1>{op_val:.2f}\g<3>",
-                txt,
-                count=1,
-            )
-            if n != 1:
-                raise RuntimeError(f"Could not locate paper-grain rect in {path}")
-        else:
-            base_default = 0.22 if is_dark else 0.64
-            op_base = min(0.96, max(0.02, base_default * PAPER_MULT[paper]))
-            op_top = min(0.80, max(0.01, op_base * 0.42))
-            paper_blend = "soft-light" if is_dark else "multiply"
-            matches = list(re.finditer(
-                r'(<rect width="\d+" height="\d+" fill="url\(#paper-tooth\)" opacity=")([0-9.]+)(" style="mix-blend-mode:' + paper_blend + r'"/>)',
-                txt,
-            ))
-            if len(matches) >= 2:
-                m2, m1 = matches[1], matches[0]
-                txt = txt[:m2.start(2)] + f"{op_top:.2f}" + txt[m2.end(2):]
-                txt = txt[:m1.start(2)] + f"{op_base:.2f}" + txt[m1.end(2):]
-            elif len(matches) == 1:
-                m1 = matches[0]
-                txt = txt[:m1.start(2)] + f"{op_base:.2f}" + txt[m1.end(2):]
-
     raw = txt.encode("utf-8")
     if len(raw) > 512 * 1024:
         raise RuntimeError(f"Tuned SVG exceeds 512 KiB limit: {path}")
@@ -531,7 +481,7 @@ def tune_theme(prefix, path, is_dark, speed, motion, chroma, intensity, opacity_
 
 
 def main():
-    p = argparse.ArgumentParser(description="Instant zero-dependency tuner for Lavis Aquarelle v2.6.0 themes.")
+    p = argparse.ArgumentParser(description="Instant zero-dependency tuner for Lavis Aquarelle v2.7.0 themes.")
     p.add_argument("--theme", nargs="*", default=["all"], help="Collection slug(s) or 'all'")
     p.add_argument("--mode", choices=["dark", "light", "both"], default="both")
     p.add_argument("--profile", choices=sorted(PROFILES.keys()), default=None, help="Apply a curated preset profile")
@@ -542,13 +492,12 @@ def main():
     p.add_argument("--opacity", type=float, default=None, help="Explicit wash opacity override (0.10..1.00)")
     p.add_argument("--home-opacity", type=float, default=None, help="Home wallpaper surface opacity (0.10..1.00)")
     p.add_argument("--chat-opacity", type=float, default=None, help="Chat wallpaper surface opacity (0.10..1.00)")
-    p.add_argument("--paper", choices=["smooth", "fine", "rough"], default=None)
     p.add_argument("--hue", type=float, default=None, help="Hue rotation in degrees (-180..180)")
     p.add_argument("--saturate", type=float, default=None, help="Saturation multiplier (e.g. 0.85..1.25)")
     p.add_argument("--center-fade", type=float, default=None, help="Progressive center transparency (0.0=uniform, 0.88=default whisper, 1.0=clear center)")
     p.add_argument("--save-preset", metavar="FILE", help="Save current theme settings to a portable JSON preset file")
     p.add_argument("--load-preset", metavar="FILE", help="Apply settings from a saved JSON preset file")
-    p.add_argument("--reset", action="store_true", help="Restore default v2.6.0 settings")
+    p.add_argument("--reset", action="store_true", help="Restore default v2.7.0 settings")
     p.add_argument("--status", action="store_true", help="Inspect current tuning state of matching themes")
     p.add_argument("--list", action="store_true", help="List available unified theme assets")
     args = p.parse_args()
@@ -571,7 +520,7 @@ def main():
                 f"  {os.path.basename(fp):26s} "
                 f"motion={st['motion']:11s} speed={st['speed']:4.2f}x chroma={st['chroma']:3s} "
                 f"op={st['opacity']:.2f} hue={st['hue']:+5.1f}deg sat={st['saturate']:.2f} "
-                f"paper={st['paper']:6s} cfade={st['center_fade']:.2f} home={st['home_opacity']:.2f} chat={st['chat_opacity']:.2f} "
+                f"cfade={st['center_fade']:.2f} home={st['home_opacity']:.2f} chat={st['chat_opacity']:.2f} "
                 f"({os.path.getsize(fp)/1024:5.1f} KiB)"
             )
         return
@@ -588,7 +537,7 @@ def main():
             sz = tune_theme(
                 pref, fp, dk,
                 st.get("speed"), st.get("motion"), st.get("chroma"),
-                None, st.get("opacity"), st.get("paper"),
+                None, st.get("opacity"),
                 st.get("hue"), st.get("saturate"), st.get("center_fade"),
                 st.get("home_opacity"), st.get("chat_opacity"),
             )
@@ -598,19 +547,19 @@ def main():
         return
 
     speed, motion, chroma = args.speed, args.motion, args.chroma
-    intensity, opacity, paper = args.intensity, args.opacity, args.paper
+    intensity, opacity = args.intensity, args.opacity
     hue, saturate, center_fade = args.hue, args.saturate, args.center_fade
     home_op, chat_op = args.home_opacity, args.chat_opacity
 
     if args.reset:
         prof = PROFILES["default"]
         speed, motion, chroma = prof["speed"], prof["motion"], prof["chroma"]
-        intensity, opacity, paper, center_fade = prof["intensity"], None, prof["paper"], prof["center_fade"]
+        intensity, opacity, center_fade = prof["intensity"], None, prof["center_fade"]
         hue, saturate = 0.0, 1.0
         home_op = 1.0
         for pref, fp, dk in targets:
             default_chat_op = 0.86 if dk else 0.90
-            sz = tune_theme(pref, fp, dk, speed, motion, chroma, intensity, opacity, paper, hue, saturate, center_fade, home_op, default_chat_op)
+            sz = tune_theme(pref, fp, dk, speed, motion, chroma, intensity, opacity, hue, saturate, center_fade, home_op, default_chat_op)
             print(f"  reset {os.path.basename(fp):27s} ({sz/1024:5.1f} KiB)")
     else:
         if args.profile:
@@ -619,12 +568,11 @@ def main():
             motion = prof["motion"] if motion is None else motion
             chroma = prof["chroma"] if chroma is None else chroma
             intensity = prof["intensity"] if intensity is None else intensity
-            paper = prof["paper"] if paper is None else paper
             center_fade = prof["center_fade"] if center_fade is None else center_fade
             home_op = prof["home_opacity"] if home_op is None else home_op
             chat_op = prof["chat_opacity"] if chat_op is None else chat_op
 
-        has_edits = any(v is not None for v in (speed, motion, chroma, intensity, opacity, paper, hue, saturate, center_fade, home_op, chat_op))
+        has_edits = any(v is not None for v in (speed, motion, chroma, intensity, opacity, hue, saturate, center_fade, home_op, chat_op))
         if not has_edits and not args.save_preset:
             p.print_help()
             return
@@ -634,7 +582,7 @@ def main():
                 eff_chat_op = chat_op
                 if args.profile == "default" and eff_chat_op is None:
                     eff_chat_op = 0.86 if dk else 0.90
-                sz = tune_theme(pref, fp, dk, speed, motion, chroma, intensity, opacity, paper, hue, saturate, center_fade, home_op, eff_chat_op)
+                sz = tune_theme(pref, fp, dk, speed, motion, chroma, intensity, opacity, hue, saturate, center_fade, home_op, eff_chat_op)
                 print(f"  tuned {os.path.basename(fp):27s} ({sz/1024:5.1f} KiB)")
 
     if args.save_preset:
@@ -645,7 +593,7 @@ def main():
         out_p = os.path.expanduser(args.save_preset)
         os.makedirs(os.path.dirname(os.path.abspath(out_p)), exist_ok=True)
         with open(out_p, "w", encoding="utf-8") as f:
-            json.dump({"version": "2.6.0", "themes": snapshot}, f, indent=2)
+            json.dump({"version": "2.7.0", "themes": snapshot}, f, indent=2)
             f.write("\n")
         print(f"Saved preset for {len(snapshot)} theme(s) -> {out_p}")
 
